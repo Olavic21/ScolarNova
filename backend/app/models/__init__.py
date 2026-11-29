@@ -1,0 +1,1 @@
+from app.models.user import Role, User  # noqa: F401  (enregistre les modèles dans Base.metadata)

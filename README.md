@@ -1,133 +1,150 @@
-# ScolarNova — Guide de contribution (branche `develop`)
+# ScolarNova — Backend (branche `backend`)
 
-Ce README décrit comment travailler sur le dépôt ScolarNova. Il complète le document 4 (workflow GitHub). La branche `develop` est la branche d'intégration : c'est elle qui sert de base à toutes les contributions.
+Cette branche regroupe le travail du pôle backend : API REST FastAPI, règles de gestion, authentification JWT, génération des PDF et migrations de schéma. Elle reçoit les fonctionnalités via des branches `feature/*` et intègre `develop` par pull request.
 
-## Branches
+Le README général du projet se trouve sur la branche `main`, et le guide de contribution sur `develop`.
 
-| Branche | Rôle | Qui y fusionne |
-|---|---|---|
-| `main` | Version stable, livrable | Chef de projet, via pull request de release |
-| `develop` | Intégration de toutes les fonctionnalités | Tout membre après revue |
-| `backend` | Travail backend | Pôle backend, via PR vers `develop` |
-| `frontend` | Travail frontend | Pôles frontend, via PR vers `develop` |
-| `database` | Travail base de données | Pôles base de données, via PR vers `develop` |
-| `feature/*`, `fix/*`, `docs/*` | Fonctionnalité, correction, documentation | Auteur, via PR vers la branche de travail |
+## Rôle du backend
 
-Règles de nommage : minuscules, tirets, sans accent. Exemples : `feature/student-management`, `fix/login-validation`, `docs/api-documentation`.
+- Exposer l'API REST consommée par le frontend React (format JSON).
+- Appliquer les règles de gestion (RG-01 à RG-14 du cahier des charges).
+- Authentifier les utilisateurs par JWT et contrôler l'accès selon le rôle (administrateur, scolarité, enseignant, étudiant).
+- Accéder à PostgreSQL via SQLAlchemy et faire évoluer le schéma avec Alembic.
+- Générer les documents académiques en PDF avec ReportLab.
+- Publier la documentation OpenAPI (Swagger).
 
-## Cycle de travail
+## Stack
 
-```powershell
-# 1. Récupérer les dernières modifications
-git checkout develop
-git pull origin develop
+| Élément | Technologie |
+|---|---|
+| Framework | FastAPI |
+| Validation | Pydantic |
+| ORM | SQLAlchemy |
+| Migrations | Alembic |
+| Base de données | PostgreSQL |
+| Authentification | JWT |
+| PDF | ReportLab |
+| Tests | Pytest |
+| Conteneur | Docker |
 
-# 2. Se positionner sur la branche de travail
-git checkout backend
-git pull origin backend
-git merge develop
+## Structure
 
-# 3. Créer une branche de fonctionnalité
-git checkout -b feature/authentication
-
-# 4. et 5. Développer puis tester localement
-python -m pytest backend/tests
-
-# 6. Ajouter les fichiers voulus (éviter git add -A)
-git add backend/app/api/auth.py backend/tests/test_auth.py
-
-# 7. Créer un commit explicite
-git commit -m "feat: ajout de l'authentification JWT"
-
-# 8. Pousser la branche
-git push -u origin feature/authentication
-
-# 9. Ouvrir une pull request
-gh pr create --base backend --title "feat: ajout de l'authentification JWT" --body "Closes #12"
-
-# 10. et 11. Corriger les remarques de revue
-git add backend/app/api/auth.py
-git commit -m "fix: correction des remarques de revue"
-git push
-
-# 12. Fusionner après validation
-gh pr merge --squash --delete-branch
-
-# 13. Synchroniser les branches locales
-git checkout backend
-git pull origin backend
-git branch -d feature/authentication
+```
+backend/
+├── app/
+│   ├── main.py          Point d'entrée FastAPI
+│   ├── api/             Routers (endpoints REST)
+│   ├── core/            Configuration, sécurité JWT
+│   ├── models/          Modèles SQLAlchemy
+│   ├── schemas/         Schémas Pydantic
+│   ├── services/        Règles de gestion
+│   └── documents/       Génération PDF (ReportLab)
+├── migrations/          Scripts Alembic
+└── tests/               Tests Pytest
 ```
 
-> Sous PowerShell 5.1, n'utilisez pas `&&` : écrivez chaque commande sur sa propre ligne.
+Règle de dépendance : `api` appelle `services`, `services` appelle `models`. Les routers ne contiennent pas de règle métier.
 
-## Convention des commits
+## Prérequis
 
-Format : `type: description courte à l'impératif`, en français.
+- Python 3.11 ou plus récent (version à confirmer par l'équipe)
+- PostgreSQL (ou Docker Compose, voir ci-dessous)
 
-| Type | Usage | Exemple |
-|---|---|---|
-| `feat` | Nouvelle fonctionnalité | `feat: ajout de l'authentification` |
-| `fix` | Correction d'anomalie | `fix: correction de la validation des notes` |
-| `docs` | Documentation | `docs: mise à jour de la documentation API` |
-| `refactor` | Amélioration sans changement de comportement | `refactor: amélioration de la structure backend` |
-| `test` | Ajout ou modification de tests | `test: ajout des tests étudiants` |
-| `chore` | Configuration et outillage | `chore: configuration Docker` |
-
-## Pull requests
-
-- Le titre suit la convention de commit.
-- Le corps de la PR contient : objet, tests réalisés, migrations (oui/non), captures si interface, et `Closes #numéro`.
-- Au moins une approbation d'un membre d'un autre pôle est requise.
-- Une modification du schéma impose la relecture du pôle base de données et du backend.
-- Une modification d'un contrat API impose la relecture du pôle frontend concerné.
-
-## Migrations Alembic
+## Installation locale
 
 ```powershell
-# Créer une migration (relire le fichier généré avant de le commiter)
-alembic revision --autogenerate -m "description courte"
+cd backend
 
-# Appliquer les migrations
+# Environnement virtuel
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# Dépendances (fichier requirements à confirmer)
+pip install -r requirements.txt
+
+# Configuration locale
+Copy-Item ..\.env.example ..\.env
+# Renseigner les variables dans ..\.env (ne jamais versionner ce fichier)
+```
+
+Variables attendues (à compléter dans `.env.example`) :
+
+- `DATABASE_URL` : chaîne de connexion PostgreSQL
+- `JWT_SECRET_KEY` : clé de signature des jetons (jamais committée)
+- `JWT_EXPIRE_MINUTES` : durée de validité du jeton
+
+## Lancer l'API
+
+```powershell
+# Depuis backend/
+uvicorn app.main:app --reload
+```
+
+Documentation interactive : http://localhost:8000/docs (à confirmer)
+
+Ou, pour lancer toute la stack depuis la racine du dépôt :
+
+```powershell
+docker compose up --build
+```
+
+## Base de données et migrations
+
+```powershell
+# Appliquer toutes les migrations
 alembic upgrade head
+
+# Créer une migration après une modification des modèles
+alembic revision --autogenerate -m "description courte"
 ```
 
-Ne modifiez jamais une migration déjà fusionnée dans `develop` : créez-en une nouvelle.
+Règles :
 
-## Fichiers `.env` et secrets
+- Relire toute migration générée avant de la commiter : l'autogénération est incomplète.
+- Ne jamais modifier une migration déjà fusionnée dans `develop` ; en créer une nouvelle.
+- Prévenir le pôle base de données et le frontend de tout changement de schéma.
 
-- Le fichier `.env` n'est jamais versionné (il figure dans `.gitignore`).
-- Partez de `.env.example`, qui ne contient aucune valeur réelle.
-- Ne poussez jamais de mot de passe, de clé JWT, d'identifiant de base ou de jeton d'accès.
-- Vérifiez avant chaque push :
+## Tests
 
 ```powershell
-git status
-git check-ignore -v .env
+python -m pytest tests
 ```
 
-Si un secret a été exposé, il est immédiatement révoqué et remplacé.
+Les tests utilisent une base PostgreSQL dédiée aux tests, distincte de la base de développement, et des données fictives uniquement.
 
-## Résolution de conflits
+Niveaux couverts : tests unitaires des règles de gestion, tests d'API (codes de retour et contrôle des rôles), tests des contraintes et des migrations.
 
-```powershell
-git checkout feature/student-management
-git fetch origin
-git rebase origin/backend
-# Résoudre les conflits, puis :
-git add chemin/du/fichier
-git rebase --continue
-git push --force-with-lease
-```
+## Endpoints principaux
 
-`--force-with-lease` n'est autorisé que sur vos branches de fonctionnalité personnelles, jamais sur `develop` ou `main`.
+Exemples à affiner, conformes au document d'architecture :
 
-## Protection des branches
+| Méthode | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/login` | Connexion, émission d'un JWT |
+| GET | `/api/students` | Liste paginée des étudiants |
+| POST | `/api/students` | Création d'un étudiant |
+| GET | `/api/students/{id}` | Détail d'un étudiant |
+| PUT | `/api/students/{id}` | Modification d'un étudiant |
+| DELETE | `/api/students/{id}` | Désactivation logique (RG-13) |
+| GET | `/api/grades` | Liste des notes selon le rôle |
+| POST | `/api/grades` | Saisie d'une note (enseignant affecté à l'UE) |
+| GET | `/api/enrollments` | Liste des inscriptions |
 
-- Push direct interdit sur `main` et `develop`.
-- Pull request obligatoire, avec au moins une approbation.
-- Force push et suppression interdits.
+## Conventions
 
-## Points de synchronisation
+- Endpoints au pluriel, en minuscules : `/api/students`.
+- Codes d'erreur : 400, 401, 403, 404, 409, 422, 500 ; format d'erreur uniforme.
+- Mots de passe hachés (algorithme à valider : bcrypt ou Argon2).
+- Aucune requête SQL construite par concaténation : utiliser SQLAlchemy.
+- Toute modification d'un endpoint met à jour le contrat OpenAPI exporté dans `docs/`.
 
-Les trois pôles (frontend, backend, base de données) se réunissent chaque semaine, environ 30 minutes. Les changements de schéma et de contrat API y sont annoncés.
+## Workflow
+
+Travail sur une branche `feature/*` créée depuis `backend`, puis pull request vers `backend`. Quand la fonctionnalité est stable, `backend` est fusionnée dans `develop` par pull request. Les commits suivent la convention `type: description` (voir le README de `develop`).
+
+Une pull request de backend nécessite au moins une approbation d'un membre d'un autre pôle, et la relecture du pôle base de données si le schéma change.
+
+## Sécurité
+
+- Aucun fichier `.env`, aucune clé JWT ni aucun mot de passe dans le dépôt.
+- Si un secret est exposé, il est immédiatement révoqué et remplacé.

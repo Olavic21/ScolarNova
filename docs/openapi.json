@@ -3,7 +3,7 @@
   "info": {
     "title": "ScolarNova API",
     "description": "API REST de gestion de la scolarité ScolarNova.",
-    "version": "0.2.0"
+    "version": "0.4.0"
   },
   "paths": {
     "/api/health": {
@@ -127,10 +127,1102 @@
           }
         ]
       }
+    },
+    "/api/referentiel/arbre": {
+      "get": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "Get Tree",
+        "operationId": "get_tree_api_referentiel_arbre_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CycleTree"
+                  },
+                  "type": "array",
+                  "title": "Response Get Tree Api Referentiel Arbre Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/referentiel/cycles": {
+      "get": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "List Cycles",
+        "operationId": "list_cycles_api_referentiel_cycles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CycleRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Cycles Api Referentiel Cycles Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "Create Cycle",
+        "operationId": "create_cycle_api_referentiel_cycles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CycleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/referentiel/cursus": {
+      "get": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "List Cursus",
+        "operationId": "list_cursus_api_referentiel_cursus_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CursusRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Cursus Api Referentiel Cursus Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "Create Cursus",
+        "operationId": "create_cursus_api_referentiel_cursus_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CursusCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursusRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/referentiel/niveaux": {
+      "get": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "List Niveaux",
+        "operationId": "list_niveaux_api_referentiel_niveaux_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NiveauRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Niveaux Api Referentiel Niveaux Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "Create Niveau",
+        "operationId": "create_niveau_api_referentiel_niveaux_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NiveauCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NiveauRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/referentiel/filieres": {
+      "get": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "List Filieres",
+        "operationId": "list_filieres_api_referentiel_filieres_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FiliereRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Filieres Api Referentiel Filieres Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "Create Filiere",
+        "operationId": "create_filiere_api_referentiel_filieres_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FiliereCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiliereRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/referentiel/specialites": {
+      "get": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "List Specialites",
+        "operationId": "list_specialites_api_referentiel_specialites_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SpecialiteRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Specialites Api Referentiel Specialites Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "référentiel pédagogique"
+        ],
+        "summary": "Create Specialite",
+        "operationId": "create_specialite_api_referentiel_specialites_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecialiteCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpecialiteRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/etudiants": {
+      "get": {
+        "tags": [
+          "étudiants"
+        ],
+        "summary": "List All",
+        "operationId": "list_all_api_etudiants_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PersonneRead"
+                  },
+                  "type": "array",
+                  "title": "Response List All Api Etudiants Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "étudiants"
+        ],
+        "summary": "Create",
+        "operationId": "create_api_etudiants_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonneCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/etudiants/{item_id}": {
+      "get": {
+        "tags": [
+          "étudiants"
+        ],
+        "summary": "Get One",
+        "operationId": "get_one_api_etudiants__item_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "étudiants"
+        ],
+        "summary": "Update",
+        "operationId": "update_api_etudiants__item_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonneUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "étudiants"
+        ],
+        "summary": "Deactivate",
+        "operationId": "deactivate_api_etudiants__item_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enseignants": {
+      "get": {
+        "tags": [
+          "enseignants"
+        ],
+        "summary": "List All",
+        "operationId": "list_all_api_enseignants_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PersonneRead"
+                  },
+                  "type": "array",
+                  "title": "Response List All Api Enseignants Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "enseignants"
+        ],
+        "summary": "Create",
+        "operationId": "create_api_enseignants_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonneCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/enseignants/{item_id}": {
+      "get": {
+        "tags": [
+          "enseignants"
+        ],
+        "summary": "Get One",
+        "operationId": "get_one_api_enseignants__item_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "enseignants"
+        ],
+        "summary": "Update",
+        "operationId": "update_api_enseignants__item_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonneUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "enseignants"
+        ],
+        "summary": "Deactivate",
+        "operationId": "deactivate_api_enseignants__item_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "CursusCreate": {
+        "properties": {
+          "cycle_id": {
+            "type": "integer",
+            "title": "Cycle Id"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cycle_id",
+          "code",
+          "libelle"
+        ],
+        "title": "CursusCreate"
+      },
+      "CursusRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "cycle_id": {
+            "type": "integer",
+            "title": "Cycle Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "libelle",
+          "actif",
+          "cycle_id"
+        ],
+        "title": "CursusRead"
+      },
+      "CursusTree": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "niveaux": {
+            "items": {
+              "$ref": "#/components/schemas/NiveauTree"
+            },
+            "type": "array",
+            "title": "Niveaux",
+            "default": []
+          },
+          "specialites": {
+            "items": {
+              "$ref": "#/components/schemas/SpecialiteRead"
+            },
+            "type": "array",
+            "title": "Specialites",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "libelle",
+          "actif"
+        ],
+        "title": "CursusTree"
+      },
+      "CycleCreate": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "libelle"
+        ],
+        "title": "CycleCreate"
+      },
+      "CycleRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "libelle",
+          "actif"
+        ],
+        "title": "CycleRead"
+      },
+      "CycleTree": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "cursus": {
+            "items": {
+              "$ref": "#/components/schemas/CursusTree"
+            },
+            "type": "array",
+            "title": "Cursus",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "libelle",
+          "actif"
+        ],
+        "title": "CycleTree"
+      },
+      "FiliereCreate": {
+        "properties": {
+          "niveau_id": {
+            "type": "integer",
+            "title": "Niveau Id"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "niveau_id",
+          "code",
+          "libelle"
+        ],
+        "title": "FiliereCreate"
+      },
+      "FiliereRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "niveau_id": {
+            "type": "integer",
+            "title": "Niveau Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "libelle",
+          "actif",
+          "niveau_id"
+        ],
+        "title": "FiliereRead"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -165,6 +1257,306 @@
           "password"
         ],
         "title": "LoginRequest"
+      },
+      "NiveauCreate": {
+        "properties": {
+          "cursus_id": {
+            "type": "integer",
+            "title": "Cursus Id"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cursus_id",
+          "code",
+          "libelle"
+        ],
+        "title": "NiveauCreate"
+      },
+      "NiveauRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "cursus_id": {
+            "type": "integer",
+            "title": "Cursus Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "libelle",
+          "actif",
+          "cursus_id"
+        ],
+        "title": "NiveauRead"
+      },
+      "NiveauTree": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "filieres": {
+            "items": {
+              "$ref": "#/components/schemas/FiliereRead"
+            },
+            "type": "array",
+            "title": "Filieres",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "libelle",
+          "actif"
+        ],
+        "title": "NiveauTree"
+      },
+      "PersonneCreate": {
+        "properties": {
+          "matricule": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Matricule"
+          },
+          "nom": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Prenom"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matricule",
+          "nom",
+          "prenom"
+        ],
+        "title": "PersonneCreate"
+      },
+      "PersonneRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "matricule": {
+            "type": "string",
+            "title": "Matricule"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "title": "Prenom"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "matricule",
+          "nom",
+          "prenom",
+          "email",
+          "actif"
+        ],
+        "title": "PersonneRead"
+      },
+      "PersonneUpdate": {
+        "properties": {
+          "matricule": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matricule"
+          },
+          "nom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom"
+          },
+          "prenom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prenom"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "title": "PersonneUpdate",
+        "description": "Tous les champs sont facultatifs ; seuls les champs envoyés sont modifiés."
+      },
+      "SpecialiteCreate": {
+        "properties": {
+          "cursus_id": {
+            "type": "integer",
+            "title": "Cursus Id"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cursus_id",
+          "code",
+          "libelle"
+        ],
+        "title": "SpecialiteCreate"
+      },
+      "SpecialiteRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "cursus_id": {
+            "type": "integer",
+            "title": "Cursus Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "libelle",
+          "actif",
+          "cursus_id"
+        ],
+        "title": "SpecialiteRead"
       },
       "TokenResponse": {
         "properties": {

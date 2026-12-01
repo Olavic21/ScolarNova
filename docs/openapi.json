@@ -3,7 +3,7 @@
   "info": {
     "title": "ScolarNova API",
     "description": "API REST de gestion de la scolarité ScolarNova.",
-    "version": "0.4.0"
+    "version": "0.6.0"
   },
   "paths": {
     "/api/health": {
@@ -1083,10 +1083,444 @@
           }
         }
       }
+    },
+    "/api/annees": {
+      "get": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "List Annees",
+        "operationId": "list_annees_api_annees_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnneeRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Annees Api Annees Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "Create Annee",
+        "operationId": "create_annee_api_annees_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnneeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnneeRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/ues": {
+      "get": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "List Ues",
+        "operationId": "list_ues_api_ues_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UeRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Ues Api Ues Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "Create Ue",
+        "operationId": "create_ue_api_ues_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UeRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/matieres": {
+      "post": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "Create Matiere",
+        "operationId": "create_matiere_api_matieres_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatiereCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatiereRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/inscriptions": {
+      "get": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "List Inscriptions",
+        "operationId": "list_inscriptions_api_inscriptions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InscriptionRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Inscriptions Api Inscriptions Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "Create Inscription",
+        "operationId": "create_inscription_api_inscriptions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InscriptionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InscriptionRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/affectations": {
+      "get": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "List Affectations",
+        "operationId": "list_affectations_api_affectations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AffectationRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Affectations Api Affectations Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "Create Affectation",
+        "operationId": "create_affectation_api_affectations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AffectationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AffectationRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AffectationCreate": {
+        "properties": {
+          "enseignant_id": {
+            "type": "integer",
+            "title": "Enseignant Id"
+          },
+          "ue_id": {
+            "type": "integer",
+            "title": "Ue Id"
+          },
+          "annee_id": {
+            "type": "integer",
+            "title": "Annee Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enseignant_id",
+          "ue_id",
+          "annee_id"
+        ],
+        "title": "AffectationCreate"
+      },
+      "AffectationRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "enseignant_id": {
+            "type": "integer",
+            "title": "Enseignant Id"
+          },
+          "ue_id": {
+            "type": "integer",
+            "title": "Ue Id"
+          },
+          "annee_id": {
+            "type": "integer",
+            "title": "Annee Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "enseignant_id",
+          "ue_id",
+          "annee_id"
+        ],
+        "title": "AffectationRead"
+      },
+      "AnneeCreate": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 4,
+            "title": "Code",
+            "examples": [
+              "2026-2027"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "AnneeCreate"
+      },
+      "AnneeRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "actif"
+        ],
+        "title": "AnneeRead"
+      },
       "CursusCreate": {
         "properties": {
           "cycle_id": {
@@ -1350,6 +1784,62 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "InscriptionCreate": {
+        "properties": {
+          "etudiant_id": {
+            "type": "integer",
+            "title": "Etudiant Id"
+          },
+          "niveau_id": {
+            "type": "integer",
+            "title": "Niveau Id"
+          },
+          "annee_id": {
+            "type": "integer",
+            "title": "Annee Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "etudiant_id",
+          "niveau_id",
+          "annee_id"
+        ],
+        "title": "InscriptionCreate"
+      },
+      "InscriptionRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "etudiant_id": {
+            "type": "integer",
+            "title": "Etudiant Id"
+          },
+          "niveau_id": {
+            "type": "integer",
+            "title": "Niveau Id"
+          },
+          "annee_id": {
+            "type": "integer",
+            "title": "Annee Id"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "etudiant_id",
+          "niveau_id",
+          "annee_id",
+          "statut"
+        ],
+        "title": "InscriptionRead"
+      },
       "LienCompte": {
         "properties": {
           "utilisateur_id": {
@@ -1384,6 +1874,61 @@
           "password"
         ],
         "title": "LoginRequest"
+      },
+      "MatiereCreate": {
+        "properties": {
+          "ue_id": {
+            "type": "integer",
+            "title": "Ue Id"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ue_id",
+          "code",
+          "libelle"
+        ],
+        "title": "MatiereCreate"
+      },
+      "MatiereRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ue_id": {
+            "type": "integer",
+            "title": "Ue Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ue_id",
+          "code",
+          "libelle"
+        ],
+        "title": "MatiereRead"
       },
       "NiveauCreate": {
         "properties": {
@@ -1719,6 +2264,90 @@
           "role"
         ],
         "title": "TokenResponse"
+      },
+      "UeCreate": {
+        "properties": {
+          "niveau_id": {
+            "type": "integer",
+            "title": "Niveau Id"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Libelle"
+          },
+          "credits": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "niveau_id",
+          "code",
+          "libelle"
+        ],
+        "title": "UeCreate"
+      },
+      "UeRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "niveau_id": {
+            "type": "integer",
+            "title": "Niveau Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "credits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credits"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "niveau_id",
+          "code",
+          "libelle",
+          "credits",
+          "actif"
+        ],
+        "title": "UeRead"
       },
       "UserRead": {
         "properties": {

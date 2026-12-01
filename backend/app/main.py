@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from app.api.academique import router as academique_router
 from app.api.auth import router as auth_router
 from app.api.health import router as health_router
 from app.api.personnes import enseignants_router, etudiants_router
@@ -13,7 +14,7 @@ settings = get_settings()
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.4.0",
+    version="0.6.0",
     description="API REST de gestion de la scolarité ScolarNova.",
 )
 
@@ -23,6 +24,7 @@ app.include_router(users_router)
 app.include_router(referentiel_router)
 app.include_router(etudiants_router)
 app.include_router(enseignants_router)
+app.include_router(academique_router)
 
 
 @app.exception_handler(NotFoundError)

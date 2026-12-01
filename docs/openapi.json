@@ -749,6 +749,63 @@
         }
       }
     },
+    "/api/etudiants/{item_id}/compte": {
+      "put": {
+        "tags": [
+          "étudiants"
+        ],
+        "summary": "Link Account",
+        "operationId": "link_account_api_etudiants__item_id__compte_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LienCompte"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/enseignants": {
       "get": {
         "tags": [
@@ -946,6 +1003,63 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonneRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enseignants/{item_id}/compte": {
+      "put": {
+        "tags": [
+          "enseignants"
+        ],
+        "summary": "Link Account",
+        "operationId": "link_account_api_enseignants__item_id__compte_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LienCompte"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1236,6 +1350,19 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "LienCompte": {
+        "properties": {
+          "utilisateur_id": {
+            "type": "integer",
+            "title": "Utilisateur Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "utilisateur_id"
+        ],
+        "title": "LienCompte"
+      },
       "LoginRequest": {
         "properties": {
           "username": {
@@ -1427,6 +1554,17 @@
           "actif": {
             "type": "boolean",
             "title": "Actif"
+          },
+          "utilisateur_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilisateur Id"
           }
         },
         "type": "object",
@@ -1436,7 +1574,8 @@
           "nom",
           "prenom",
           "email",
-          "actif"
+          "actif",
+          "utilisateur_id"
         ],
         "title": "PersonneRead"
       },

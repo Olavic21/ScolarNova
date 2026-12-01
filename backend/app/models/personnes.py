@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, String
+from sqlalchemy import Boolean, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -13,6 +13,10 @@ class Etudiant(Base):
     prenom: Mapped[str] = mapped_column(String(120))
     email: Mapped[str | None] = mapped_column(String(120), nullable=True)
     actif: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Compte de connexion lié à cette fiche (un compte, une seule fiche)
+    utilisateur_id: Mapped[int | None] = mapped_column(
+        ForeignKey("utilisateur.id"), unique=True, nullable=True
+    )
 
 
 class Enseignant(Base):
@@ -24,3 +28,6 @@ class Enseignant(Base):
     prenom: Mapped[str] = mapped_column(String(120))
     email: Mapped[str | None] = mapped_column(String(120), nullable=True)
     actif: Mapped[bool] = mapped_column(Boolean, default=True)
+    utilisateur_id: Mapped[int | None] = mapped_column(
+        ForeignKey("utilisateur.id"), unique=True, nullable=True
+    )

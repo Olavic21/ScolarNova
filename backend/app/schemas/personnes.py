@@ -17,6 +17,10 @@ class PersonneUpdate(BaseModel):
     email: str | None = Field(default=None, max_length=120)
 
 
+class LienCompte(BaseModel):
+    utilisateur_id: int
+
+
 class PersonneRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -26,3 +30,4 @@ class PersonneRead(BaseModel):
     prenom: str
     email: str | None
     actif: bool
+    utilisateur_id: int | None

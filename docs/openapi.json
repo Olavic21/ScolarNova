@@ -3,7 +3,7 @@
   "info": {
     "title": "ScolarNova API",
     "description": "API REST de gestion de la scolarité ScolarNova.",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "paths": {
     "/api/health": {
@@ -1633,6 +1633,157 @@
           }
         ]
       }
+    },
+    "/api/edt/creneaux": {
+      "get": {
+        "tags": [
+          "emploi du temps"
+        ],
+        "summary": "List Creneaux",
+        "operationId": "list_creneaux_api_edt_creneaux_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CreneauRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Creneaux Api Edt Creneaux Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "emploi du temps"
+        ],
+        "summary": "Create Creneau",
+        "operationId": "create_creneau_api_edt_creneaux_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreneauCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreneauRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/edt/creneaux/{creneau_id}/publier": {
+      "post": {
+        "tags": [
+          "emploi du temps"
+        ],
+        "summary": "Publish Creneau",
+        "operationId": "publish_creneau_api_edt_creneaux__creneau_id__publier_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "creneau_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Creneau Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreneauRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/edt/mes-creneaux": {
+      "get": {
+        "tags": [
+          "emploi du temps"
+        ],
+        "summary": "List Mes Creneaux",
+        "operationId": "list_mes_creneaux_api_edt_mes_creneaux_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CreneauRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Mes Creneaux Api Edt Mes Creneaux Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1728,6 +1879,122 @@
           "actif"
         ],
         "title": "AnneeRead"
+      },
+      "CreneauCreate": {
+        "properties": {
+          "ue_id": {
+            "type": "integer",
+            "title": "Ue Id"
+          },
+          "enseignant_id": {
+            "type": "integer",
+            "title": "Enseignant Id"
+          },
+          "annee_id": {
+            "type": "integer",
+            "title": "Annee Id"
+          },
+          "groupe": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Groupe"
+          },
+          "salle": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Salle"
+          },
+          "jour": {
+            "type": "string",
+            "format": "date",
+            "title": "Jour"
+          },
+          "debut": {
+            "type": "string",
+            "format": "time",
+            "title": "Debut"
+          },
+          "fin": {
+            "type": "string",
+            "format": "time",
+            "title": "Fin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ue_id",
+          "enseignant_id",
+          "annee_id",
+          "groupe",
+          "salle",
+          "jour",
+          "debut",
+          "fin"
+        ],
+        "title": "CreneauCreate"
+      },
+      "CreneauRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ue_id": {
+            "type": "integer",
+            "title": "Ue Id"
+          },
+          "enseignant_id": {
+            "type": "integer",
+            "title": "Enseignant Id"
+          },
+          "annee_id": {
+            "type": "integer",
+            "title": "Annee Id"
+          },
+          "groupe": {
+            "type": "string",
+            "title": "Groupe"
+          },
+          "salle": {
+            "type": "string",
+            "title": "Salle"
+          },
+          "jour": {
+            "type": "string",
+            "format": "date",
+            "title": "Jour"
+          },
+          "debut": {
+            "type": "string",
+            "format": "time",
+            "title": "Debut"
+          },
+          "fin": {
+            "type": "string",
+            "format": "time",
+            "title": "Fin"
+          },
+          "publie": {
+            "type": "boolean",
+            "title": "Publie"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ue_id",
+          "enseignant_id",
+          "annee_id",
+          "groupe",
+          "salle",
+          "jour",
+          "debut",
+          "fin",
+          "publie"
+        ],
+        "title": "CreneauRead"
       },
       "CursusCreate": {
         "properties": {

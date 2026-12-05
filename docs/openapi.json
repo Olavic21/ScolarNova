@@ -3,7 +3,7 @@
   "info": {
     "title": "ScolarNova API",
     "description": "API REST de gestion de la scolarité ScolarNova.",
-    "version": "0.8.0"
+    "version": "0.9.0"
   },
   "paths": {
     "/api/health": {
@@ -1634,6 +1634,143 @@
         ]
       }
     },
+    "/api/documents/certificat-scolarite": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Certificat Scolarite",
+        "operationId": "certificat_scolarite_api_documents_certificat_scolarite_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/documents/releve-notes": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Releve Notes",
+        "operationId": "releve_notes_api_documents_releve_notes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/documents/{document_id}/pdf": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Telecharger Pdf",
+        "operationId": "telecharger_pdf_api_documents__document_id__pdf_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/edt/creneaux": {
       "get": {
         "tags": [
@@ -2185,6 +2322,63 @@
           "actif"
         ],
         "title": "CycleTree"
+      },
+      "DocumentRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "numero": {
+            "type": "string",
+            "title": "Numero"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "etudiant_id": {
+            "type": "integer",
+            "title": "Etudiant Id"
+          },
+          "annee_id": {
+            "type": "integer",
+            "title": "Annee Id"
+          },
+          "date_emission": {
+            "type": "string",
+            "format": "date",
+            "title": "Date Emission"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "numero",
+          "type",
+          "etudiant_id",
+          "annee_id",
+          "date_emission"
+        ],
+        "title": "DocumentRead"
+      },
+      "DocumentRequest": {
+        "properties": {
+          "etudiant_id": {
+            "type": "integer",
+            "title": "Etudiant Id"
+          },
+          "annee_id": {
+            "type": "integer",
+            "title": "Annee Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "etudiant_id",
+          "annee_id"
+        ],
+        "title": "DocumentRequest"
       },
       "FiliereCreate": {
         "properties": {

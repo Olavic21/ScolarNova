@@ -1,4 +1,5 @@
 from app.models.academique import Affectation, AnneeAcademique, Inscription, Matiere, UniteEnseignement  # noqa: F401
+from app.models.documents import DocumentEmis  # noqa: F401
 from app.models.edt import Creneau  # noqa: F401
 from app.models.notes import Note, NoteHistorique  # noqa: F401
 from app.models.personnes import Enseignant, Etudiant  # noqa: F401

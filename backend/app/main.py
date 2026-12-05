@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.academique import router as academique_router
 from app.api.auth import router as auth_router
+from app.api.documents import router as documents_router
 from app.api.edt import router as edt_router
 from app.api.health import router as health_router
 from app.api.notes import router as notes_router
@@ -16,7 +17,7 @@ settings = get_settings()
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.8.0",
+    version="0.9.0",
     description="API REST de gestion de la scolarité ScolarNova.",
 )
 
@@ -28,6 +29,7 @@ app.include_router(etudiants_router)
 app.include_router(enseignants_router)
 app.include_router(academique_router)
 app.include_router(notes_router)
+app.include_router(documents_router)
 app.include_router(edt_router)
 
 

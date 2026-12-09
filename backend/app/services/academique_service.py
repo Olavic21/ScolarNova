@@ -6,7 +6,7 @@ from app.models.personnes import Enseignant, Etudiant
 from app.models.referentiel import Niveau
 from app.services.common import get_or_404, save
 from app.services.errors import ConflictError
-
+from app.services.notifications_service import notifier_etudiant
 
 # ----- Années -----
 
@@ -67,3 +67,41 @@ def create_affectation(db: Session, enseignant_id: int, ue_id: int, annee_id: in
 
 def list_affectations(db: Session) -> list[Affectation]:
     return list(db.scalars(select(Affectation).order_by(Affectation.annee_id, Affectation.ue_id)).all())
+def _annee_precedente(code: str) -> str:
+    """« 2026-2027 » devient « 2025-2026 »."""
+    try:
+        debut, fin = code.split("-")
+        return f"{int(debut) - 1}-{int(fin) - 1}"
+    except ValueError:
+        raise ConflictError("Format d'année attendu : AAAA-AAAA")
+
+
+def reinscrire(db: Session, etudiant_id: int, niveau_id: int, annee_id: int) -> Inscription:
+    """FON-08 : réinscription pour l'année suivante. Cadre minimal, voir « Points à valider »."""
+    etudiant = get_or_404(db, Etudiant, etudiant_id, "Étudiant")
+    annee = get_or_404(db, AnneeAcademique, annee_id, "Année académique")
+    nouveau_niveau = get_or_404(db, Niveau, niveau_id, "Niveau")
+    if not etudiant.actif:
+        raise ConflictError("Un étudiant désactivé ne peut pas être réinscrit (RG-13)")
+
+    # L'étudiant doit avoir été inscrit l'année précédente
+    annee_prec = db.scalar(select(AnneeAcademique).where(AnneeAcademique.code == _annee_precedente(annee.code)))
+    if annee_prec is None:
+        raise ConflictError("Année précédente introuvable : la réinscription est impossible")
+    ancienne = db.scalar(
+        select(Inscription).where(Inscription.etudiant_id == etudiant_id, Inscription.annee_id == annee_prec.id)
+    )
+    if ancienne is None:
+        raise ConflictError("Aucune inscription l'année précédente : une inscription normale est nécessaire")
+
+    # Le nouveau niveau doit être dans le même cursus, et différent de l'ancien
+    ancien_niveau = get_or_404(db, Niveau, ancienne.niveau_id, "Niveau")
+    if nouveau_niveau.cursus_id != ancien_niveau.cursus_id:
+        raise ConflictError("Le niveau de réinscription doit appartenir au même cursus")
+    if nouveau_niveau.id == ancien_niveau.id:
+        raise ConflictError("Le niveau de réinscription doit être différent du niveau précédent")
+
+    inscription = Inscription(etudiant_id=etudiant_id, niveau_id=niveau_id, annee_id=annee_id, statut="active")
+    notifier_etudiant(db, etudiant_id, "Réinscription enregistrée",
+                      f"Votre réinscription pour l'année {annee.code} est enregistrée.")
+    return save(db, inscription, "L'étudiant est déjà inscrit pour cette année (RG-01)")

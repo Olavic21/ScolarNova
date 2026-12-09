@@ -59,3 +59,6 @@ def create_affectation(payload: AffectationCreate, db: Session = Depends(get_db)
 @router.get("/affectations", response_model=list[AffectationRead])
 def list_affectations(db: Session = Depends(get_db), _user: User = staff):
     return service.list_affectations(db)
+@router.post("/reinscriptions", response_model=InscriptionRead, status_code=status.HTTP_201_CREATED)
+def create_reinscription(payload: InscriptionCreate, db: Session = Depends(get_db), _user: User = staff):
+    return service.reinscrire(db, payload.etudiant_id, payload.niveau_id, payload.annee_id)

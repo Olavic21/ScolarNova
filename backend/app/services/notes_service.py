@@ -12,7 +12,7 @@ from app.services.errors import ConflictError, ForbiddenError
 
 STATUT_BROUILLON = "brouillon"
 STATUT_PUBLIEE = "publiee"
-
+STATUT_VERROUILLEE = "verrouillee"
 
 def _to_decimal(valeur: float) -> Decimal:
     return Decimal(str(valeur))
@@ -62,6 +62,10 @@ def update_note(db: Session, user: User, note_id: int, valeur: float) -> Note:
     inscription = get_or_404(db, Inscription, note.inscription_id, "Inscription")
     nouvelle = _to_decimal(valeur)
 
+    # RG-08 : une note verrouillée ne se modifie plus, quel que soit le rôle
+    if note.statut == STATUT_VERROUILLEE:
+        raise ForbiddenError("Note verrouillée : elle doit être déverrouillée avant toute modification (RG-08)")
+
     if user.role == Role.ENSEIGNANT.value:
         if not _enseignant_affecte(db, user, note.ue_id, inscription.annee_id):
             raise ForbiddenError("Enseignant non affecté à cette UE pour cette année (RG-06)")
@@ -75,7 +79,6 @@ def update_note(db: Session, user: User, note_id: int, valeur: float) -> Note:
 
     note.valeur = nouvelle
     return _commit(db, note)
-
 
 def publier_note(db: Session, note_id: int) -> Note:
     note = get_or_404(db, Note, note_id, "Note")
@@ -119,3 +122,20 @@ def list_notes_enseignant(db: Session, user: User, annee_id: int | None = None) 
     if annee_id is not None:
         stmt = stmt.where(Inscription.annee_id == annee_id)
     return list(db.scalars(stmt).all())
+def verrouiller_note(db: Session, note_id: int) -> Note:
+    note = get_or_404(db, Note, note_id, "Note")
+    if note.statut != STATUT_PUBLIEE:
+        raise ConflictError("Seule une note publiée peut être verrouillée")
+    note.statut = STATUT_VERROUILLEE
+    return _commit(db, note)
+
+
+def deverrouiller_note(db: Session, user: User, note_id: int) -> Note:
+    note = get_or_404(db, Note, note_id, "Note")
+    if note.statut != STATUT_VERROUILLEE:
+        raise ConflictError("Cette note n'est pas verrouillée")
+    note.statut = STATUT_PUBLIEE
+    # Trace du déverrouillage : la valeur ne change pas, mais l'action reste visible (RG-08)
+    db.add(NoteHistorique(note_id=note.id, ancienne_valeur=note.valeur,
+                          nouvelle_valeur=note.valeur, auteur_id=user.id))
+    return _commit(db, note)

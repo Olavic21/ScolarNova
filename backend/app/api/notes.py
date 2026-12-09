@@ -44,3 +44,11 @@ def list_mes_notes(db: Session = Depends(get_db), user: User = etudiant):
 def list_notes_mes_ues(annee_id: int | None = None, db: Session = Depends(get_db), user: User = enseignant):
     """Notes (brouillons et publiées) des UE affectées à l'enseignant. Filtre facultatif par année."""
     return service.list_notes_enseignant(db, user, annee_id)
+@router.post("/{note_id}/verrouiller", response_model=NoteRead)
+def lock_note(note_id: int, db: Session = Depends(get_db), _user: User = scolarite):
+    return service.verrouiller_note(db, note_id)
+
+
+@router.post("/{note_id}/deverrouiller", response_model=NoteRead)
+def unlock_note(note_id: int, db: Session = Depends(get_db), user: User = scolarite):
+    return service.deverrouiller_note(db, user, note_id)

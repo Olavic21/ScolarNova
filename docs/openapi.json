@@ -542,7 +542,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/PersonneRead"
+                    "$ref": "#/components/schemas/EtudiantRead"
                   },
                   "type": "array",
                   "title": "Response List All Api Etudiants Get"
@@ -567,7 +567,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PersonneCreate"
+                "$ref": "#/components/schemas/EtudiantCreate"
               }
             }
           },
@@ -579,7 +579,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonneRead"
+                  "$ref": "#/components/schemas/EtudiantRead"
                 }
               }
             }
@@ -631,7 +631,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonneRead"
+                  "$ref": "#/components/schemas/EtudiantRead"
                 }
               }
             }
@@ -675,7 +675,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PersonneUpdate"
+                "$ref": "#/components/schemas/EtudiantUpdate"
               }
             }
           }
@@ -686,7 +686,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonneRead"
+                  "$ref": "#/components/schemas/EtudiantRead"
                 }
               }
             }
@@ -731,7 +731,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonneRead"
+                  "$ref": "#/components/schemas/EtudiantRead"
                 }
               }
             }
@@ -788,7 +788,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PersonneRead"
+                  "$ref": "#/components/schemas/EtudiantRead"
                 }
               }
             }
@@ -2379,6 +2379,383 @@
           "annee_id"
         ],
         "title": "DocumentRequest"
+      },
+      "EtudiantCreate": {
+        "properties": {
+          "date_naissance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Naissance"
+          },
+          "lieu_naissance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieu Naissance"
+          },
+          "nom_pere": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom Pere"
+          },
+          "nom_mere": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom Mere"
+          },
+          "promotion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promotion",
+            "examples": [
+              "2024-2027"
+            ]
+          },
+          "specialite_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialite Id"
+          },
+          "matricule": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Matricule"
+          },
+          "nom": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Prenom"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matricule",
+          "nom",
+          "prenom"
+        ],
+        "title": "EtudiantCreate"
+      },
+      "EtudiantRead": {
+        "properties": {
+          "date_naissance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Naissance"
+          },
+          "lieu_naissance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieu Naissance"
+          },
+          "nom_pere": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom Pere"
+          },
+          "nom_mere": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom Mere"
+          },
+          "promotion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promotion",
+            "examples": [
+              "2024-2027"
+            ]
+          },
+          "specialite_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialite Id"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "matricule": {
+            "type": "string",
+            "title": "Matricule"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "title": "Prenom"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "utilisateur_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilisateur Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "matricule",
+          "nom",
+          "prenom",
+          "email",
+          "actif",
+          "utilisateur_id"
+        ],
+        "title": "EtudiantRead"
+      },
+      "EtudiantUpdate": {
+        "properties": {
+          "date_naissance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Naissance"
+          },
+          "lieu_naissance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieu Naissance"
+          },
+          "nom_pere": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom Pere"
+          },
+          "nom_mere": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom Mere"
+          },
+          "promotion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promotion",
+            "examples": [
+              "2024-2027"
+            ]
+          },
+          "specialite_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialite Id"
+          },
+          "matricule": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matricule"
+          },
+          "nom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom"
+          },
+          "prenom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prenom"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "title": "EtudiantUpdate"
       },
       "FiliereCreate": {
         "properties": {

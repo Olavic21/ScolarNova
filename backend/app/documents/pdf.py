@@ -21,11 +21,15 @@ TITRE = ParagraphStyle("titre", fontName=POLICE_GRAS, fontSize=16, leading=20,
 CORPS = ParagraphStyle("corps", fontName=POLICE, fontSize=12, leading=17,
                        alignment=TA_JUSTIFY, spaceAfter=10)
 ENTETE = ParagraphStyle("entete", fontName=POLICE_GRAS, fontSize=12, leading=16, alignment=TA_CENTER)
+CELLULE = ParagraphStyle("cellule", fontName=POLICE, fontSize=11, leading=14)
+CELLULE_VAL = ParagraphStyle("cellule_val", fontName=POLICE_GRAS, fontSize=11, leading=14)
 
 
 def _e(texte) -> str:
     """Échappe une valeur saisie avant son insertion dans un Paragraph (balises XML)."""
     return escape(str(texte))
+def _date_fr(iso: str | None) -> str | None:
+    return f"{date.fromisoformat(iso):%d/%m/%Y}" if iso else None
 
 
 def _construire(story: list, numero: str, date_emission: date) -> bytes:
@@ -45,28 +49,48 @@ def _construire(story: list, numero: str, date_emission: date) -> bytes:
     doc.build(story, onFirstPage=pied, onLaterPages=pied)
     return buffer.getvalue()
 
-
 def rendre_certificat(contenu: dict, numero: str, date_emission: date) -> bytes:
     e = contenu["etudiant"]
+    champs = [
+        ("Nom et prénoms", f"{e['prenom']} {e['nom']}"),
+        ("Né(e) le", _date_fr(e.get("date_naissance"))),
+        ("à", e.get("lieu_naissance")),
+        ("Fils / fille de", e.get("nom_pere")),
+        ("Et de", e.get("nom_mere")),
+        ("Inscrit(e) en", contenu["niveau"]),
+        ("Cursus", contenu["cursus"]),
+        ("Cycle", contenu["cycle"]),
+        ("Spécialité", contenu.get("specialite")),
+        ("Promotion", contenu.get("promotion")),
+        ("Année académique", contenu["annee"]),
+        ("Matricule", e["matricule"]),
+    ]
+
+    # Champ absent = tiret, pour que le certificat reste lisible sans mention renseignée
+    lignes = [
+        [Paragraph(_e(libelle), CELLULE), Paragraph(_e(valeur or "—"), CELLULE_VAL)]
+        for libelle, valeur in champs
+    ]
+    tableau = Table(lignes, colWidths=[5 * cm, 11 * cm])
+    tableau.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.3, colors.grey),
+    ]))
+
     story = [
         Paragraph(_e(ETABLISSEMENT), ENTETE),
         Spacer(1, 1.2 * cm),
         Paragraph("CERTIFICAT DE SCOLARITÉ", TITRE),
         Paragraph(f"{SIGNATAIRE} certifie que :", CORPS),
-        Paragraph(
-            f"<b>{_e(e['prenom'])} {_e(e['nom'])}</b>, matricule <b>{_e(e['matricule'])}</b>, "
-            f"est inscrit(e) pour l'année académique <b>{_e(contenu['annee'])}</b> "
-            f"en <b>{_e(contenu['niveau'])}</b> (cursus {_e(contenu['cursus'])}, "
-            f"cycle {_e(contenu['cycle'])}).",
-            CORPS,
-        ),
+        Spacer(1, 0.3 * cm),
+        tableau,
+        Spacer(1, 0.6 * cm),
         Paragraph("En foi de quoi, le présent certificat est établi pour servir et valoir ce que de droit.", CORPS),
         Spacer(1, 1.5 * cm),
         Paragraph(f"Fait le {date_emission:%d/%m/%Y}", CORPS),
         Paragraph("Signature et cachet :", CORPS),
     ]
     return _construire(story, numero, date_emission)
-
 
 def rendre_releve(contenu: dict, numero: str, date_emission: date) -> bytes:
     e = contenu["etudiant"]

@@ -9,7 +9,7 @@ from app.models.academique import AnneeAcademique, Inscription, UniteEnseignemen
 from app.models.documents import DocumentEmis
 from app.models.notes import Note
 from app.models.personnes import Etudiant
-from app.models.referentiel import Cursus, Cycle, Niveau
+from app.models.referentiel import Cursus, Cycle, Niveau, Specialite
 from app.models.user import Role, User
 from app.services.common import get_or_404
 from app.services.errors import ConflictError, ForbiddenError, NotFoundError
@@ -53,12 +53,27 @@ def _identite(db: Session, inscription: Inscription) -> dict:
     niveau = get_or_404(db, Niveau, inscription.niveau_id, "Niveau")
     cursus = get_or_404(db, Cursus, niveau.cursus_id, "Cursus")
     cycle = get_or_404(db, Cycle, cursus.cycle_id, "Cycle")
+    specialite = (
+        get_or_404(db, Specialite, etudiant.specialite_id, "Spécialité")
+        if etudiant.specialite_id else None
+    )
     return {
-        "etudiant": {"nom": etudiant.nom, "prenom": etudiant.prenom, "matricule": etudiant.matricule},
+        "etudiant": {
+            "nom": etudiant.nom,
+            "prenom": etudiant.prenom,
+            "matricule": etudiant.matricule,
+            # Dates stockées au format ISO dans le JSON figé
+            "date_naissance": etudiant.date_naissance.isoformat() if etudiant.date_naissance else None,
+            "lieu_naissance": etudiant.lieu_naissance,
+            "nom_pere": etudiant.nom_pere,
+            "nom_mere": etudiant.nom_mere,
+        },
         "annee": annee.code,
         "niveau": niveau.libelle,
         "cursus": cursus.libelle,
         "cycle": cycle.libelle,
+        "specialite": specialite.libelle if specialite else None,
+        "promotion": etudiant.promotion,
     }
 
 

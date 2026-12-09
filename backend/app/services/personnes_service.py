@@ -1,12 +1,20 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.models.referentiel import Specialite
 from app.models.user import User
 from app.services.common import get_or_404, save
 from app.services.errors import ConflictError, NotFoundError
 
 
+def _verifier_references(db: Session, data: dict) -> None:
+    specialite_id = data.get("specialite_id")
+    if specialite_id is not None:
+        get_or_404(db, Specialite, specialite_id, "Spécialité")
+
+
 def create_personne(db: Session, model, data: dict, label: str):
+    _verifier_references(db, data)
     return save(db, model(**data), f"Ce matricule existe déjà pour un {label}")
 
 
@@ -20,6 +28,7 @@ def list_personnes(db: Session, model) -> list:
 
 def update_personne(db: Session, model, item_id: int, data: dict, label: str):
     obj = get_or_404(db, model, item_id, label.capitalize())
+    _verifier_references(db, data)
     for field, value in data.items():
         setattr(obj, field, value)
     return save(db, obj, f"Ce matricule existe déjà pour un {label}")

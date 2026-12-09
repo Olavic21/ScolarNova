@@ -1634,6 +1634,65 @@
         ]
       }
     },
+    "/api/notes/mes-ues": {
+      "get": {
+        "tags": [
+          "notes"
+        ],
+        "summary": "List Notes Mes Ues",
+        "description": "Notes (brouillons et publiées) des UE affectées à l'enseignant. Filtre facultatif par année.",
+        "operationId": "list_notes_mes_ues_api_notes_mes_ues_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "annee_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Annee Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NoteRead"
+                  },
+                  "title": "Response List Notes Mes Ues Api Notes Mes Ues Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documents/certificat-scolarite": {
       "post": {
         "tags": [

@@ -12,6 +12,7 @@ router = APIRouter(prefix="/api/notes", tags=["notes"])
 saisie = Depends(require_roles(Role.ENSEIGNANT, Role.SCOLARITE))
 scolarite = Depends(require_roles(Role.SCOLARITE, Role.ADMINISTRATEUR))
 etudiant = Depends(require_roles(Role.ETUDIANT))
+enseignant = Depends(require_roles(Role.ENSEIGNANT))
 
 
 @router.post("", response_model=NoteRead, status_code=status.HTTP_201_CREATED)
@@ -37,3 +38,9 @@ def list_notes(db: Session = Depends(get_db), _user: User = scolarite):
 @router.get("/mes-notes", response_model=list[NoteRead])
 def list_mes_notes(db: Session = Depends(get_db), user: User = etudiant):
     return service.list_mes_notes(db, user)
+
+
+@router.get("/mes-ues", response_model=list[NoteRead])
+def list_notes_mes_ues(annee_id: int | None = None, db: Session = Depends(get_db), user: User = enseignant):
+    """Notes (brouillons et publiées) des UE affectées à l'enseignant. Filtre facultatif par année."""
+    return service.list_notes_enseignant(db, user, annee_id)

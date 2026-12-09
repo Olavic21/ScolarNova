@@ -101,3 +101,21 @@ def list_mes_notes(db: Session, user: User) -> list[Note]:
         .order_by(Note.id)
     )
     return list(db.scalars(stmt).all())
+def list_notes_enseignant(db: Session, user: User, annee_id: int | None = None) -> list[Note]:
+    """Notes des UE auxquelles l'enseignant connecté est affecté, pour l'année de l'affectation."""
+    enseignant = db.scalar(select(Enseignant).where(Enseignant.utilisateur_id == user.id))
+    if enseignant is None:
+        return []
+    stmt = (
+        select(Note)
+        .join(Inscription, Inscription.id == Note.inscription_id)
+        .join(
+            Affectation,
+            (Affectation.ue_id == Note.ue_id) & (Affectation.annee_id == Inscription.annee_id),
+        )
+        .where(Affectation.enseignant_id == enseignant.id)
+        .order_by(Note.id)
+    )
+    if annee_id is not None:
+        stmt = stmt.where(Inscription.annee_id == annee_id)
+    return list(db.scalars(stmt).all())

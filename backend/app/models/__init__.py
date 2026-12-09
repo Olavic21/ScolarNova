@@ -2,6 +2,7 @@ from app.models.academique import Affectation, AnneeAcademique, Inscription, Mat
 from app.models.documents import DocumentEmis  # noqa: F401
 from app.models.edt import Creneau  # noqa: F401
 from app.models.notes import Note, NoteHistorique  # noqa: F401
+from app.models.notification import Notification  # noqa: F401
 from app.models.personnel import PersonnelAdministratif  # noqa: F401
 from app.models.personnes import Enseignant, Etudiant  # noqa: F401
 from app.models.referentiel import Cursus, Cycle, Filiere, Niveau, Specialite  # noqa: F401

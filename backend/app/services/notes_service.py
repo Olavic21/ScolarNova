@@ -9,7 +9,7 @@ from app.models.personnes import Enseignant, Etudiant
 from app.models.user import Role, User
 from app.services.common import get_or_404
 from app.services.errors import ConflictError, ForbiddenError
-
+from app.services.notifications_service import notifier_etudiant
 STATUT_BROUILLON = "brouillon"
 STATUT_PUBLIEE = "publiee"
 STATUT_VERROUILLEE = "verrouillee"
@@ -85,8 +85,13 @@ def publier_note(db: Session, note_id: int) -> Note:
     if note.statut == STATUT_PUBLIEE:
         raise ConflictError("Cette note est déjà publiée")
     note.statut = STATUT_PUBLIEE
-    return _commit(db, note)
 
+    inscription = get_or_404(db, Inscription, note.inscription_id, "Inscription")
+    ue = db.get(UniteEnseignement, note.ue_id)
+    libelle_ue = ue.code if ue else "inconnue"
+    notifier_etudiant(db, inscription.etudiant_id, "Nouvelle note publiée",
+                      f"Une note a été publiée pour l'UE {libelle_ue}.")
+    return _commit(db, note)
 
 def list_notes(db: Session) -> list[Note]:
     return list(db.scalars(select(Note).order_by(Note.id)).all())

@@ -14,6 +14,7 @@ from app.models.user import Role, User
 from app.services.common import get_or_404
 from app.services.errors import ConflictError, ForbiddenError, NotFoundError
 from app.services.notes_service import STATUT_PUBLIEE
+from app.services.notifications_service import notifier_etudiant
 
 TYPE_CERTIFICAT = "certificat_scolarite"
 TYPE_RELEVE = "releve_notes"
@@ -117,7 +118,6 @@ def donnees_releve(db: Session, etudiant_id: int, annee_id: int) -> dict:
     donnees.update(ues=lignes, credits_total=total, credits_valides=valides, moyenne=moyenne)
     return donnees
 
-
 def emettre(db: Session, user: User, type_doc: str, etudiant_id: int, annee_id: int) -> DocumentEmis:
     if type_doc == TYPE_CERTIFICAT:
         contenu = donnees_certificat(db, etudiant_id, annee_id)
@@ -135,6 +135,10 @@ def emettre(db: Session, user: User, type_doc: str, etudiant_id: int, annee_id: 
         cree_par_id=user.id,
     )
     db.add(document)
+
+    libelle = "certificat de scolarité" if type_doc == TYPE_CERTIFICAT else "relevé de notes"
+    notifier_etudiant(db, etudiant_id, "Nouveau document disponible",
+                      f"Votre {libelle} ({document.numero}) est disponible.")
     try:
         db.commit()
     except IntegrityError:

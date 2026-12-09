@@ -11,7 +11,7 @@ class Role(str, Enum):
     SCOLARITE = "scolarite"
     ENSEIGNANT = "enseignant"
     ETUDIANT = "etudiant"
-
+    ADMINISTRATIF = "administratif"
 
 class User(Base):
     __tablename__ = "utilisateur"

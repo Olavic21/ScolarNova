@@ -7,7 +7,7 @@ from app.api.documents import router as documents_router
 from app.api.edt import router as edt_router
 from app.api.health import router as health_router
 from app.api.notes import router as notes_router
-from app.api.personnes import enseignants_router, etudiants_router
+from app.api.personnes import enseignants_router, etudiants_router, personnel_router
 from app.api.referentiel import router as referentiel_router
 from app.api.users import router as users_router
 from app.core.config import get_settings
@@ -17,7 +17,7 @@ settings = get_settings()
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.9.0",
+    version="0.11.0",
     description="API REST de gestion de la scolarité ScolarNova.",
 )
 
@@ -27,6 +27,7 @@ app.include_router(users_router)
 app.include_router(referentiel_router)
 app.include_router(etudiants_router)
 app.include_router(enseignants_router)
+app.include_router(personnel_router)
 app.include_router(academique_router)
 app.include_router(notes_router)
 app.include_router(documents_router)

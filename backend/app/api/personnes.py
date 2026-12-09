@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_user, require_roles
+from app.models.personnel import PersonnelAdministratif
 from app.models.personnes import Enseignant, Etudiant
 from app.models.user import Role, User
 from app.schemas.personnes import (
@@ -42,7 +43,7 @@ def build_personne_router(
         fiche = service.get_personne(db, model, item_id, label)
         if user.role in staff_values:
             return fiche
-        # Un étudiant (ou enseignant) ne lit que la fiche qui lui est liée (RG-11)
+        # Un étudiant, un enseignant ou un membre du personnel ne lit que sa fiche (RG-11)
         if user.role == owner_role.value and fiche.utilisateur_id == user.id:
             return fiche
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Accès refusé pour ce dossier")
@@ -68,4 +69,7 @@ etudiants_router = build_personne_router(
 )
 enseignants_router = build_personne_router(
     "/api/enseignants", Enseignant, "enseignant", "enseignants", Role.ENSEIGNANT,
+)
+personnel_router = build_personne_router(
+    "/api/personnel", PersonnelAdministratif, "membre du personnel", "personnel", Role.ADMINISTRATIF,
 )

@@ -72,7 +72,7 @@
       background: rgba(56, 189, 248, 0.15);
       border-color: rgba(56, 189, 248, 0.4);
     }
-    main { padding: 1.5rem 2rem; max-width: 1440px; margin: 0 auto; }
+    main { padding: 1.5rem 2rem; max-width: 1480px; margin: 0 auto; }
     .panel { display: none; }
     .panel.active { display: block; }
     .toolbar {
@@ -84,7 +84,7 @@
       justify-content: space-between;
     }
     .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-    .chip {
+    .chip, .btn-small {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
@@ -93,6 +93,8 @@
       font-size: 0.8rem;
       cursor: pointer;
     }
+    .btn-small { border-radius: 0.45rem; color: var(--text); }
+    .btn-small:hover { border-color: var(--accent); color: var(--accent); }
     .chip.active {
       background: var(--accent);
       color: #0f172a;
@@ -107,6 +109,26 @@
       border-radius: 0.5rem;
       min-width: 260px;
       font-size: 0.88rem;
+    }
+    .diagram-wrap {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow: auto;
+      position: relative;
+      height: 680px;
+    }
+    .diagram-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .diagram-selected {
+      margin-top: 0.85rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      font-size: 0.86rem;
     }
     .grid {
       display: grid;
@@ -189,6 +211,7 @@
       color: var(--amber);
       font-family: Consolas, monospace;
     }
+    svg text { font-family: "Segoe UI", system-ui, sans-serif; user-select: none; }
     @media print {
       body { background: #fff; color: #000; }
       nav, .toolbar { display: none; }
@@ -208,21 +231,39 @@
   </header>
 
   <nav>
-    <button class="tab-btn active" data-tab="mcd">1. Entités du MCD</button>
-    <button class="tab-btn" data-tab="relations">2. Relations &amp; Cardinalités</button>
-    <button class="tab-btn" data-tab="dictionnaire">3. Dictionnaire de Données</button>
-    <button class="tab-btn" data-tab="regles">4. Couverture RG-01 à RG-14</button>
+    <button class="tab-btn active" data-tab="schema">1. Schéma Visuel MCD</button>
+    <button class="tab-btn" data-tab="mcd">2. Entités détaillées</button>
+    <button class="tab-btn" data-tab="relations">3. Relations &amp; Cardinalités</button>
+    <button class="tab-btn" data-tab="dictionnaire">4. Dictionnaire de Données</button>
+    <button class="tab-btn" data-tab="regles">5. Couverture RG-01 à RG-14</button>
   </nav>
 
   <main>
     <div class="stats">
       <div class="stat-box"><div class="stat-val">7</div><div class="stat-lbl">Domaines fonctionnels</div></div>
-      <div class="stat-box"><div class="stat-val" id="count-entities">24</div><div class="stat-lbl">Entités modélisées</div></div>
-      <div class="stat-box"><div class="stat-val" id="count-relations">37</div><div class="stat-lbl">Relations formalisées</div></div>
+      <div class="stat-box"><div class="stat-val">24</div><div class="stat-lbl">Entités modélisées</div></div>
+      <div class="stat-box"><div class="stat-val">37</div><div class="stat-lbl">Relations formalisées</div></div>
       <div class="stat-box"><div class="stat-val">14</div><div class="stat-lbl">Règles de gestion couvertes</div></div>
     </div>
 
-    <section id="mcd" class="panel active">
+    <section id="schema" class="panel active">
+      <div class="toolbar">
+        <span class="diagram-hint">Clique sur une entité dans le schéma pour mettre en évidence ses relations et afficher ses détails.</span>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-small" id="zoom-out">Zoom -</button>
+          <button class="btn-small" id="zoom-reset">100%</button>
+          <button class="btn-small" id="zoom-in">Zoom +</button>
+        </div>
+      </div>
+      <div class="diagram-wrap">
+        <svg id="mcd-svg" width="1420" height="920" viewBox="0 0 1420 920"></svg>
+      </div>
+      <div class="diagram-selected" id="diagram-info">
+        Aucune entité sélectionnée — clique sur un bloc pour inspecter ses attributs clés et ses liens.
+      </div>
+    </section>
+
+    <section id="mcd" class="panel">
       <div class="toolbar">
         <div class="filters" id="domain-filters"></div>
         <input type="search" id="entity-search" placeholder="Filtrer une entité ou un attribut..." />
@@ -267,105 +308,150 @@
   </main>
 
   <script>
+    const DOMAIN_COLORS = {
+      "Identité & Accès": "#38bdf8",
+      "Scolarité": "#34d399",
+      "Pédagogie": "#a78bfa",
+      "Inscriptions": "#fbbf24",
+      "Évaluation": "#fb7185",
+      "Planning": "#f97316",
+      "Documents & Notifs": "#2dd4bf"
+    };
+
     const ENTITIES = [
-      { name: "UTILISATEUR", domain: "Identité & Accès", desc: "Compte authentifié par JWT", attrs: [
+      { name: "ROLE", domain: "Identité & Accès", x: 40, y: 40, desc: "Profil de droits RBAC", attrs: [
+        ["id", "SERIAL", "PK"], ["code", "VARCHAR(30)", "UK"], ["libelle", "VARCHAR(100)", ""]
+      ]},
+      { name: "UTILISATEUR", domain: "Identité & Accès", x: 280, y: 40, desc: "Compte authentifié par JWT", attrs: [
         ["id", "SERIAL", "PK"], ["identifiant / username", "VARCHAR(64..100)", "UK"],
         ["mot_de_passe_hash", "VARCHAR(255)", ""], ["role", "VARCHAR(20)", ""],
         ["actif", "BOOLEAN", ""], ["cree_le", "TIMESTAMPTZ", ""]
       ]},
-      { name: "ROLE", domain: "Identité & Accès", desc: "Profil de droits RBAC", attrs: [
-        ["id", "SERIAL", "PK"], ["code", "VARCHAR(30)", "UK"], ["libelle", "VARCHAR(100)", ""]
+      { name: "NOTIFICATION", domain: "Documents & Notifs", x: 560, y: 40, desc: "Alerte utilisateur (FON-16)", attrs: [
+        ["id", "SERIAL", "PK"], ["utilisateur_id", "INTEGER", "FK"], ["titre", "VARCHAR(120)", ""],
+        ["message", "VARCHAR(500)", ""], ["lue", "BOOLEAN", ""], ["cree_le", "TIMESTAMPTZ", ""]
       ]},
-      { name: "ETUDIANT", domain: "Scolarité", desc: "Fiche signalétique et état civil (RG-13)", attrs: [
+      { name: "PERSONNEL_ADMINISTRATIF", domain: "Scolarité", x: 40, y: 200, desc: "Agent administratif de l'école", attrs: [
+        ["id", "SERIAL", "PK"], ["matricule", "VARCHAR(32)", "UK"], ["nom", "VARCHAR(120)", ""],
+        ["prenom", "VARCHAR(120)", ""], ["fonction", "VARCHAR(100)", ""],
+        ["utilisateur_id", "INTEGER", "FK UK"], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "ETUDIANT", domain: "Scolarité", x: 300, y: 200, desc: "Fiche signalétique et état civil (RG-13)", attrs: [
         ["id", "SERIAL", "PK"], ["matricule", "VARCHAR(20..32)", "UK"], ["nom", "VARCHAR(120)", ""],
         ["prenom", "VARCHAR(120)", ""], ["email", "VARCHAR(120)", ""], ["date_naissance", "DATE", ""],
         ["lieu_naissance", "VARCHAR(120)", ""], ["promotion", "VARCHAR(16)", ""],
         ["specialite_id", "INTEGER", "FK"], ["utilisateur_id", "INTEGER", "FK UK"], ["actif", "BOOLEAN", ""]
       ]},
-      { name: "ENSEIGNANT", domain: "Scolarité", desc: "Acteur pédagogique", attrs: [
+      { name: "ENSEIGNANT", domain: "Scolarité", x: 580, y: 200, desc: "Acteur pédagogique", attrs: [
         ["id", "SERIAL", "PK"], ["matricule", "VARCHAR(32)", "UK"], ["nom", "VARCHAR(120)", ""],
         ["prenom", "VARCHAR(120)", ""], ["email", "VARCHAR(120)", ""],
         ["utilisateur_id", "INTEGER", "FK UK"], ["actif", "BOOLEAN", ""]
       ]},
-      { name: "PERSONNEL_ADMINISTRATIF", domain: "Scolarité", desc: "Agent administratif de l'école", attrs: [
-        ["id", "SERIAL", "PK"], ["matricule", "VARCHAR(32)", "UK"], ["nom", "VARCHAR(120)", ""],
-        ["prenom", "VARCHAR(120)", ""], ["fonction", "VARCHAR(100)", ""],
-        ["utilisateur_id", "INTEGER", "FK UK"], ["actif", "BOOLEAN", ""]
+      { name: "DOCUMENT_ACADEMIQUE", domain: "Documents & Notifs", x: 860, y: 40, desc: "PDF numéroté et figé (RG-12)", attrs: [
+        ["id", "SERIAL", "PK"], ["numero", "VARCHAR(32)", "UK"], ["type", "VARCHAR(32)", ""],
+        ["etudiant_id", "INTEGER", "FK"], ["enseignant_id", "INTEGER", "FK"], ["annee_id", "INTEGER", "FK"],
+        ["date_emission", "TIMESTAMPTZ", ""], ["contenu", "JSON", ""], ["cree_par_id", "INTEGER", "FK"]
       ]},
-      { name: "CYCLE", domain: "Pédagogie", desc: "Licence ou Master (RG-03)", attrs: [
+      { name: "CYCLE", domain: "Pédagogie", x: 1160, y: 40, desc: "Licence ou Master (RG-03)", attrs: [
         ["id", "SERIAL", "PK"], ["code", "VARCHAR(20..32)", "UK"], ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
       ]},
-      { name: "CURSUS", domain: "Pédagogie", desc: "ITT, IPT, Ingénieurs, Administrateurs", attrs: [
+      { name: "CURSUS", domain: "Pédagogie", x: 1160, y: 180, desc: "ITT, IPT, Ingénieurs, Administrateurs", attrs: [
         ["id", "SERIAL", "PK"], ["cycle_id", "INTEGER", "FK"], ["code", "VARCHAR(20..32)", "UK"],
         ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
       ]},
-      { name: "NIVEAU", domain: "Pédagogie", desc: "Année d'étude (ITT1..3, IT1..2, ADM1..2)", attrs: [
+      { name: "NIVEAU", domain: "Pédagogie", x: 1160, y: 340, desc: "Année d'étude (ITT1..3, IT1..2, ADM1..2)", attrs: [
         ["id", "SERIAL", "PK"], ["cursus_id", "INTEGER", "FK"], ["code", "VARCHAR(20..32)", "UK"],
         ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
       ]},
-      { name: "FILIERE", domain: "Pédagogie", desc: "Subdivision d'un niveau (RG-04)", attrs: [
-        ["id", "SERIAL", "PK"], ["niveau_id", "INTEGER", "FK"], ["code", "VARCHAR(30..32)", "UK"],
-        ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
-      ]},
-      { name: "SPECIALITE", domain: "Pédagogie", desc: "Orientation SERES / SRM (RG-05)", attrs: [
+      { name: "SPECIALITE", domain: "Pédagogie", x: 880, y: 200, desc: "Orientation SERES / SRM (RG-05)", attrs: [
         ["id", "SERIAL", "PK"], ["cursus_id", "INTEGER", "FK"], ["niveau_id", "INTEGER", "FK"],
         ["code", "VARCHAR(30..32)", "UK"], ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
       ]},
-      { name: "ANNEE_ACADEMIQUE", domain: "Pédagogie", desc: "Période universitaire (ex. 2026-2027)", attrs: [
+      { name: "FILIERE", domain: "Pédagogie", x: 880, y: 360, desc: "Subdivision d'un niveau (RG-04)", attrs: [
+        ["id", "SERIAL", "PK"], ["niveau_id", "INTEGER", "FK"], ["code", "VARCHAR(30..32)", "UK"],
+        ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "ANNEE_ACADEMIQUE", domain: "Pédagogie", x: 40, y: 400, desc: "Période universitaire (ex. 2026-2027)", attrs: [
         ["id", "SERIAL", "PK"], ["code / libelle", "VARCHAR(16..20)", "UK"],
         ["date_debut", "DATE", ""], ["date_fin", "DATE", ""], ["actif", "BOOLEAN", ""]
       ]},
-      { name: "SEMESTRE", domain: "Pédagogie", desc: "Découpage S1 / S2", attrs: [
+      { name: "SEMESTRE", domain: "Pédagogie", x: 40, y: 560, desc: "Découpage S1 / S2", attrs: [
         ["id", "SERIAL", "PK"], ["annee_academique_id", "INTEGER", "FK"], ["numero", "SMALLINT", "UK"]
       ]},
-      { name: "UNITE_ENSEIGNEMENT", domain: "Pédagogie", desc: "UE rattachée à un niveau", attrs: [
-        ["id", "SERIAL", "PK"], ["niveau_id", "INTEGER", "FK"], ["annee_academique_id", "INTEGER", "FK"],
-        ["semestre_id", "INTEGER", "FK"], ["code", "VARCHAR(20..32)", "UK"], ["libelle", "VARCHAR(150)", ""],
-        ["credits", "SMALLINT", ""], ["coefficient", "NUMERIC(4,2)", ""], ["volume_horaire", "SMALLINT", ""]
-      ]},
-      { name: "MATIERE", domain: "Pédagogie", desc: "Composante d'une seule UE (FON-09)", attrs: [
-        ["id", "SERIAL", "PK"], ["ue_id", "INTEGER", "FK"], ["code", "VARCHAR(20..32)", "UK"], ["libelle", "VARCHAR(150)", ""]
-      ]},
-      { name: "INSCRIPTION", domain: "Inscriptions", desc: "Une active par étudiant et année (RG-01)", attrs: [
+      { name: "INSCRIPTION", domain: "Inscriptions", x: 300, y: 400, desc: "Une active par étudiant et année (RG-01)", attrs: [
         ["id", "SERIAL", "PK"], ["etudiant_id", "INTEGER", "FK"], ["annee_id", "INTEGER", "FK"],
         ["niveau_id", "INTEGER", "FK"], ["filiere_id", "INTEGER", "FK"], ["specialite_id", "INTEGER", "FK"],
         ["statut", "VARCHAR(16)", ""], ["cree_le", "TIMESTAMPTZ", ""]
       ]},
-      { name: "AFFECTATION", domain: "Inscriptions", desc: "Enseignant affecté à une UE/année (RG-06)", attrs: [
+      { name: "AFFECTATION", domain: "Inscriptions", x: 580, y: 380, desc: "Enseignant affecté à une UE/année (RG-06)", attrs: [
         ["id", "SERIAL", "PK"], ["enseignant_id", "INTEGER", "FK"], ["ue_id", "INTEGER", "FK"], ["annee_id", "INTEGER", "FK"]
       ]},
-      { name: "NOTE", domain: "Évaluation", desc: "Note sur 20 (brouillon/publiee/verrouillee)", attrs: [
+      { name: "UNITE_ENSEIGNEMENT", domain: "Pédagogie", x: 880, y: 520, desc: "UE rattachée à un niveau", attrs: [
+        ["id", "SERIAL", "PK"], ["niveau_id", "INTEGER", "FK"], ["annee_academique_id", "INTEGER", "FK"],
+        ["semestre_id", "INTEGER", "FK"], ["code", "VARCHAR(20..32)", "UK"], ["libelle", "VARCHAR(150)", ""],
+        ["credits", "SMALLINT", ""], ["coefficient", "NUMERIC(4,2)", ""], ["volume_horaire", "SMALLINT", ""]
+      ]},
+      { name: "MATIERE", domain: "Pédagogie", x: 1160, y: 520, desc: "Composante d'une seule UE (FON-09)", attrs: [
+        ["id", "SERIAL", "PK"], ["ue_id", "INTEGER", "FK"], ["code", "VARCHAR(20..32)", "UK"], ["libelle", "VARCHAR(150)", ""]
+      ]},
+      { name: "NOTE", domain: "Évaluation", x: 300, y: 600, desc: "Note sur 20 (brouillon/publiee/verrouillee)", attrs: [
         ["id", "SERIAL", "PK"], ["inscription_id", "INTEGER", "FK"], ["ue_id", "INTEGER", "FK"],
         ["valeur", "NUMERIC(4,2)", ""], ["statut", "VARCHAR(12)", ""], ["saisi_par_id", "INTEGER", "FK"], ["modifie_le", "TIMESTAMPTZ", ""]
       ]},
-      { name: "NOTE_HISTORIQUE", domain: "Évaluation", desc: "Traçabilité des modifications (RG-08)", attrs: [
+      { name: "NOTE_HISTORIQUE", domain: "Évaluation", x: 40, y: 740, desc: "Traçabilité des modifications (RG-08)", attrs: [
         ["id", "SERIAL", "PK"], ["note_id", "INTEGER", "FK"], ["ancienne_valeur", "NUMERIC(4,2)", ""],
         ["nouvelle_valeur", "NUMERIC(4,2)", ""], ["auteur_id", "INTEGER", "FK"], ["modifie_le", "TIMESTAMPTZ", ""]
       ]},
-      { name: "RESULTAT", domain: "Évaluation", desc: "Moyenne et décision par UE ou annuelle", attrs: [
+      { name: "RESULTAT", domain: "Évaluation", x: 300, y: 780, desc: "Moyenne et décision par UE ou annuelle", attrs: [
         ["id", "SERIAL", "PK"], ["inscription_id", "INTEGER", "FK"], ["ue_id", "INTEGER", "FK"],
         ["moyenne", "NUMERIC(5,2)", ""], ["decision", "VARCHAR(30)", ""], ["publie", "BOOLEAN", ""]
       ]},
-      { name: "SALLE", domain: "Planning", desc: "Salle d'enseignement et capacité", attrs: [
-        ["id", "SERIAL", "PK"], ["code", "VARCHAR(20)", "UK"], ["libelle", "VARCHAR(100)", ""], ["capacite", "SMALLINT", ""]
-      ]},
-      { name: "GROUPE", domain: "Planning", desc: "Groupe pédagogique d'un niveau", attrs: [
-        ["id", "SERIAL", "PK"], ["niveau_id", "INTEGER", "FK"], ["code", "VARCHAR(30)", "UK"]
-      ]},
-      { name: "CRENEAU", domain: "Planning", desc: "Séance sans conflit enseignant/salle/groupe", attrs: [
+      { name: "CRENEAU", domain: "Planning", x: 600, y: 600, desc: "Séance sans conflit enseignant/salle/groupe", attrs: [
         ["id", "SERIAL", "PK"], ["ue_id", "INTEGER", "FK"], ["enseignant_id", "INTEGER", "FK"],
         ["annee_id", "INTEGER", "FK"], ["groupe_id", "INTEGER", "FK"], ["salle_id", "INTEGER", "FK"],
         ["jour", "DATE", ""], ["debut", "TIME", ""], ["fin", "TIME", ""], ["publie", "BOOLEAN", ""]
       ]},
-      { name: "NOTIFICATION", domain: "Documents & Notifs", desc: "Alerte utilisateur (FON-16)", attrs: [
-        ["id", "SERIAL", "PK"], ["utilisateur_id", "INTEGER", "FK"], ["titre", "VARCHAR(120)", ""],
-        ["message", "VARCHAR(500)", ""], ["lue", "BOOLEAN", ""], ["cree_le", "TIMESTAMPTZ", ""]
+      { name: "SALLE", domain: "Planning", x: 600, y: 790, desc: "Salle d'enseignement et capacité", attrs: [
+        ["id", "SERIAL", "PK"], ["code", "VARCHAR(20)", "UK"], ["libelle", "VARCHAR(100)", ""], ["capacite", "SMALLINT", ""]
       ]},
-      { name: "DOCUMENT_ACADEMIQUE", domain: "Documents & Notifs", desc: "PDF numéroté et figé (RG-12)", attrs: [
-        ["id", "SERIAL", "PK"], ["numero", "VARCHAR(32)", "UK"], ["type", "VARCHAR(32)", ""],
-        ["etudiant_id", "INTEGER", "FK"], ["enseignant_id", "INTEGER", "FK"], ["annee_id", "INTEGER", "FK"],
-        ["date_emission", "TIMESTAMPTZ", ""], ["contenu", "JSON", ""], ["cree_par_id", "INTEGER", "FK"]
+      { name: "GROUPE", domain: "Planning", x: 900, y: 740, desc: "Groupe pédagogique d'un niveau", attrs: [
+        ["id", "SERIAL", "PK"], ["niveau_id", "INTEGER", "FK"], ["code", "VARCHAR(30)", "UK"]
       ]}
+    ];
+
+    const LINKS = [
+      ["ROLE", "UTILISATEUR", "0,n / 1,n"],
+      ["UTILISATEUR", "NOTIFICATION", "0,n / 1,1"],
+      ["UTILISATEUR", "ETUDIANT", "0,1 / 0,1"],
+      ["UTILISATEUR", "ENSEIGNANT", "0,1 / 0,1"],
+      ["UTILISATEUR", "PERSONNEL_ADMINISTRATIF", "0,1 / 0,1"],
+      ["ETUDIANT", "DOCUMENT_ACADEMIQUE", "0,n / 0,1"],
+      ["ENSEIGNANT", "DOCUMENT_ACADEMIQUE", "0,n / 0,1"],
+      ["CYCLE", "CURSUS", "0,n / 1,1"],
+      ["CURSUS", "NIVEAU", "0,n / 1,1"],
+      ["CURSUS", "SPECIALITE", "0,n / 0,1"],
+      ["NIVEAU", "FILIERE", "0,n / 1,1"],
+      ["NIVEAU", "SPECIALITE", "0,n / 0,1"],
+      ["NIVEAU", "UNITE_ENSEIGNEMENT", "0,n / 1,1"],
+      ["NIVEAU", "GROUPE", "0,n / 1,1"],
+      ["UNITE_ENSEIGNEMENT", "MATIERE", "0,n / 1,1"],
+      ["ANNEE_ACADEMIQUE", "SEMESTRE", "0,n / 1,1"],
+      ["ANNEE_ACADEMIQUE", "INSCRIPTION", "0,n / 1,1"],
+      ["ETUDIANT", "INSCRIPTION", "0,n / 1,1"],
+      ["NIVEAU", "INSCRIPTION", "0,n / 1,1"],
+      ["FILIERE", "INSCRIPTION", "0,n / 0,1"],
+      ["ENSEIGNANT", "AFFECTATION", "0,n / 1,1"],
+      ["UNITE_ENSEIGNEMENT", "AFFECTATION", "0,n / 1,1"],
+      ["ANNEE_ACADEMIQUE", "AFFECTATION", "0,n / 1,1"],
+      ["INSCRIPTION", "NOTE", "0,n / 1,1"],
+      ["UNITE_ENSEIGNEMENT", "NOTE", "0,n / 1,1"],
+      ["NOTE", "NOTE_HISTORIQUE", "0,n / 1,1"],
+      ["INSCRIPTION", "RESULTAT", "0,n / 1,1"],
+      ["UNITE_ENSEIGNEMENT", "RESULTAT", "0,n / 0,1"],
+      ["UNITE_ENSEIGNEMENT", "CRENEAU", "0,n / 1,1"],
+      ["ENSEIGNANT", "CRENEAU", "0,n / 1,1"],
+      ["SALLE", "CRENEAU", "0,n / 1,1"],
+      ["GROUPE", "CRENEAU", "0,n / 1,1"]
     ];
 
     const RELATIONS = [
@@ -414,6 +500,137 @@
       ["RG-13", "Un étudiant ayant des notes n'est jamais supprimé physiquement ; il est désactivé.", "Booléen actif = FALSE, aucun ON DELETE CASCADE sur etudiant."],
       ["RG-14", "Les données pédagogiques sont modifiées par l'administrateur uniquement.", "Contrôle RBAC rôle 'administrateur' sur cycle, cursus, niveau, filiere, specialite."]
     ];
+
+    let selectedEntity = null;
+    let zoomLevel = 1;
+
+    function getEntityBox(e) {
+      const w = 220;
+      const h = 36 + Math.min(e.attrs.length, 6) * 16;
+      return { x: e.x, y: e.y, w, h, cx: e.x + w / 2, cy: e.y + h / 2 };
+    }
+
+    function renderSvgDiagram() {
+      const svg = document.getElementById("mcd-svg");
+      const ns = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+      svg.style.transform = `scale(${zoomLevel})`;
+      svg.style.transformOrigin = "top left";
+
+      const boxMap = {};
+      ENTITIES.forEach(e => { boxMap[e.name] = getEntityBox(e); });
+
+      LINKS.forEach(([a, b, card]) => {
+        const ba = boxMap[a];
+        const bb = boxMap[b];
+        if (!ba || !bb) return;
+        const active = !selectedEntity || selectedEntity === a || selectedEntity === b;
+        const line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", ba.cx);
+        line.setAttribute("y1", ba.cy);
+        line.setAttribute("x2", bb.cx);
+        line.setAttribute("y2", bb.cy);
+        line.setAttribute("stroke", active && selectedEntity ? "#38bdf8" : "#475569");
+        line.setAttribute("stroke-width", active && selectedEntity ? "2.4" : "1.2");
+        line.setAttribute("stroke-opacity", active ? "0.9" : "0.18");
+        svg.appendChild(line);
+
+        if (active) {
+          const mx = (ba.cx + bb.cx) / 2;
+          const my = (ba.cy + bb.cy) / 2;
+          const lbl = document.createElementNS(ns, "text");
+          lbl.setAttribute("x", mx);
+          lbl.setAttribute("y", my - 3);
+          lbl.setAttribute("fill", selectedEntity ? "#fbbf24" : "#94a3b8");
+          lbl.setAttribute("font-size", "9");
+          lbl.setAttribute("text-anchor", "middle");
+          lbl.textContent = card;
+          svg.appendChild(lbl);
+        }
+      });
+
+      ENTITIES.forEach(e => {
+        const b = boxMap[e.name];
+        const color = DOMAIN_COLORS[e.domain] || "#38bdf8";
+        const isSel = selectedEntity === e.name;
+        const isRel = !selectedEntity || isSel || LINKS.some(([a, c]) =>
+          (a === selectedEntity && c === e.name) || (c === selectedEntity && a === e.name)
+        );
+
+        const g = document.createElementNS(ns, "g");
+        g.style.cursor = "pointer";
+        g.setAttribute("opacity", isRel ? "1" : "0.28");
+
+        const rect = document.createElementNS(ns, "rect");
+        rect.setAttribute("x", b.x);
+        rect.setAttribute("y", b.y);
+        rect.setAttribute("width", b.w);
+        rect.setAttribute("height", b.h);
+        rect.setAttribute("rx", "8");
+        rect.setAttribute("fill", "#1e293b");
+        rect.setAttribute("stroke", isSel ? "#fbbf24" : color);
+        rect.setAttribute("stroke-width", isSel ? "2.5" : "1.4");
+        g.appendChild(rect);
+
+        const head = document.createElementNS(ns, "rect");
+        head.setAttribute("x", b.x);
+        head.setAttribute("y", b.y);
+        head.setAttribute("width", b.w);
+        head.setAttribute("height", "24");
+        head.setAttribute("rx", "8");
+        head.setAttribute("fill", "#273449");
+        g.appendChild(head);
+
+        const title = document.createElementNS(ns, "text");
+        title.setAttribute("x", b.x + 10);
+        title.setAttribute("y", b.y + 16);
+        title.setAttribute("fill", color);
+        title.setAttribute("font-size", "11");
+        title.setAttribute("font-weight", "700");
+        title.textContent = e.name;
+        g.appendChild(title);
+
+        e.attrs.slice(0, 6).forEach(([attr, , keys], idx) => {
+          const t = document.createElementNS(ns, "text");
+          t.setAttribute("x", b.x + 10);
+          t.setAttribute("y", b.y + 40 + idx * 15);
+          t.setAttribute("fill", keys.includes("PK") ? "#fbbf24" : keys.includes("FK") ? "#a5b4fc" : "#cbd5e1");
+          t.setAttribute("font-size", "10");
+          t.textContent = `${keys ? "[" + keys + "] " : ""}${attr}`;
+          g.appendChild(t);
+        });
+
+        g.addEventListener("click", () => {
+          selectedEntity = selectedEntity === e.name ? null : e.name;
+          renderSvgDiagram();
+          const info = document.getElementById("diagram-info");
+          if (!selectedEntity) {
+            info.innerHTML = "Aucune entité sélectionnée — clique sur un bloc pour inspecter ses attributs clés et ses liens.";
+          } else {
+            const rels = LINKS.filter(([a, c]) => a === e.name || c === e.name)
+              .map(([a, c, card]) => `${a} ↔ ${c} (${card})`);
+            info.innerHTML = `<strong>${e.name}</strong> (${e.domain}) — ${e.desc}<br/>
+              <span style="color:#94a3b8;">Attributs :</span> ${e.attrs.map(x => `<code>${x[0]}</code>`).join(", ")}<br/>
+              <span style="color:#94a3b8;">Relations :</span> ${rels.join(" • ")}`;
+          }
+        });
+
+        svg.appendChild(g);
+      });
+    }
+
+    document.getElementById("zoom-in").addEventListener("click", () => {
+      zoomLevel = Math.min(1.6, +(zoomLevel + 0.15).toFixed(2));
+      renderSvgDiagram();
+    });
+    document.getElementById("zoom-out").addEventListener("click", () => {
+      zoomLevel = Math.max(0.55, +(zoomLevel - 0.15).toFixed(2));
+      renderSvgDiagram();
+    });
+    document.getElementById("zoom-reset").addEventListener("click", () => {
+      zoomLevel = 1;
+      renderSvgDiagram();
+    });
 
     const domains = ["Tous", ...new Set(ENTITIES.map(e => e.domain))];
     let currentDomain = "Tous";
@@ -519,6 +736,7 @@
     document.getElementById("rel-search").addEventListener("input", renderRelations);
     document.getElementById("dict-search").addEventListener("input", renderDictionary);
 
+    renderSvgDiagram();
     renderFilters();
     renderEntities();
     renderRelations();

@@ -84,8 +84,66 @@ JOIN niveau niv ON niv.id = g.niveau_id
 JOIN salle s ON s.id = c.salle_id
 WHERE c.publie = TRUE;
 
+-- 4. Fonction de calcul et consolidation des resultats par inscription (Phase 4 - H-01)
+-- Calcule un resultat par UE (note publiee/verrouillee) et un resultat annuel (ue_id IS NULL).
+CREATE OR REPLACE FUNCTION fn_calculer_resultats_inscription(p_inscription_id INTEGER)
+RETURNS TABLE(ue_id INTEGER, moyenne NUMERIC(5,2), decision VARCHAR(30)) AS $$
+DECLARE
+    v_moy_generale NUMERIC(5,2);
+    v_decision_annuelle VARCHAR(30);
+BEGIN
+    -- Resultats par UE
+    INSERT INTO resultat (inscription_id, ue_id, moyenne, decision, publie, calcule_le)
+    SELECT
+        n.inscription_id,
+        n.ue_id,
+        n.valeur::NUMERIC(5,2),
+        CASE WHEN n.valeur >= 10 THEN 'Validee' ELSE 'Non validee' END,
+        TRUE,
+        now()
+    FROM note n
+    WHERE n.inscription_id = p_inscription_id
+      AND n.statut IN ('publiee', 'verrouillee')
+    ON CONFLICT (inscription_id, COALESCE(ue_id, 0))
+    DO UPDATE SET
+        moyenne = EXCLUDED.moyenne,
+        decision = EXCLUDED.decision,
+        calcule_le = now();
+
+    -- Moyenne generale ponderee (coefficient par defaut 1.0 si NULL)
+    SELECT ROUND(
+        SUM(n.valeur * COALESCE(ue.coefficient, 1.0))
+        / NULLIF(SUM(COALESCE(ue.coefficient, 1.0)), 0),
+        2
+    )
+    INTO v_moy_generale
+    FROM note n
+    JOIN unite_enseignement ue ON ue.id = n.ue_id
+    WHERE n.inscription_id = p_inscription_id
+      AND n.statut IN ('publiee', 'verrouillee');
+
+    IF v_moy_generale IS NOT NULL THEN
+        v_decision_annuelle := CASE WHEN v_moy_generale >= 10 THEN 'Admis' ELSE 'Ajourne' END;
+
+        INSERT INTO resultat (inscription_id, ue_id, moyenne, decision, publie, calcule_le)
+        VALUES (p_inscription_id, NULL, v_moy_generale, v_decision_annuelle, TRUE, now())
+        ON CONFLICT (inscription_id, COALESCE(ue_id, 0))
+        DO UPDATE SET
+            moyenne = EXCLUDED.moyenne,
+            decision = EXCLUDED.decision,
+            calcule_le = now();
+    END IF;
+
+    RETURN QUERY
+    SELECT r.ue_id, r.moyenne, r.decision
+    FROM resultat r
+    WHERE r.inscription_id = p_inscription_id
+    ORDER BY r.ue_id NULLS LAST;
+END;
+$$ LANGUAGE plpgsql;
+
 -- ============================================================================
--- 4. Requetes de controle de coherence (tests RG-01 a RG-14)
+-- 5. Requetes de controle de coherence (tests RG-01 a RG-14)
 -- Chaque requete ci-dessous doit retourner 0 ligne sur une base saine.
 -- ============================================================================
 

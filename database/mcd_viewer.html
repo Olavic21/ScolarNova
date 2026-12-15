@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScolarNova — MCD &amp; Dictionnaire de Données (BD 1)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+    header p { color: var(--muted); font-size: 0.88rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.75rem 2rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+    .tab-btn.active {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    main { padding: 1.5rem 2rem; max-width: 1440px; margin: 0 auto; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    input[type="search"] {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.5rem;
+      min-width: 260px;
+      font-size: 0.88rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+    .entity-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .entity-head {
+      padding: 0.75rem 1rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .entity-name { font-weight: 700; font-size: 0.95rem; color: var(--accent); }
+    .entity-domain { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .entity-desc { padding: 0.6rem 1rem 0.3rem; font-size: 0.8rem; color: var(--muted); }
+    .attr-list { list-style: none; padding: 0.4rem 1rem 0.8rem; font-size: 0.82rem; }
+    .attr-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.28rem 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+    }
+    .attr-list li:last-child { border-bottom: none; }
+    .key-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.08rem 0.35rem;
+      border-radius: 0.25rem;
+      margin-right: 0.35rem;
+    }
+    .pk { background: rgba(251, 191, 36, 0.2); color: var(--amber); }
+    .fk { background: rgba(129, 140, 248, 0.2); color: var(--accent-2); }
+    .uk { background: rgba(52, 211, 153, 0.2); color: var(--green); }
+    .attr-type { color: var(--muted); font-family: Consolas, monospace; font-size: 0.76rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: var(--surface-2); color: var(--accent); font-weight: 700; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.9rem 1rem;
+    }
+    .stat-val { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); }
+    .rg-badge {
+      display: inline-block;
+      font-weight: 700;
+      color: var(--amber);
+      font-family: Consolas, monospace;
+    }
+    @media print {
+      body { background: #fff; color: #000; }
+      nav, .toolbar { display: none; }
+      .panel { display: block !important; margin-bottom: 2rem; }
+      .entity-card, table { border-color: #cbd5e1; background: #fff; }
+      th { background: #f1f5f9; color: #0f172a; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ScolarNova — Modèle Conceptuel &amp; Dictionnaire des Données</h1>
+      <p>Livrable BD 1 (Membre 2) • SUP'PTIC • Référence : Documents 1 à 4</p>
+    </div>
+    <span class="badge">24 Entités • 37 Relations • RG-01 à RG-14</span>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="mcd">1. Entités du MCD</button>
+    <button class="tab-btn" data-tab="relations">2. Relations &amp; Cardinalités</button>
+    <button class="tab-btn" data-tab="dictionnaire">3. Dictionnaire de Données</button>
+    <button class="tab-btn" data-tab="regles">4. Couverture RG-01 à RG-14</button>
+  </nav>
+
+  <main>
+    <div class="stats">
+      <div class="stat-box"><div class="stat-val">7</div><div class="stat-lbl">Domaines fonctionnels</div></div>
+      <div class="stat-box"><div class="stat-val" id="count-entities">24</div><div class="stat-lbl">Entités modélisées</div></div>
+      <div class="stat-box"><div class="stat-val" id="count-relations">37</div><div class="stat-lbl">Relations formalisées</div></div>
+      <div class="stat-box"><div class="stat-val">14</div><div class="stat-lbl">Règles de gestion couvertes</div></div>
+    </div>
+
+    <section id="mcd" class="panel active">
+      <div class="toolbar">
+        <div class="filters" id="domain-filters"></div>
+        <input type="search" id="entity-search" placeholder="Filtrer une entité ou un attribut..." />
+      </div>
+      <div class="grid" id="entity-grid"></div>
+    </section>
+
+    <section id="relations" class="panel">
+      <div class="toolbar">
+        <p style="color: var(--muted); font-size: 0.88rem;">Associations Merise, cardinalités et traduction en clés étrangères (MLD).</p>
+        <input type="search" id="rel-search" placeholder="Rechercher une relation ou entité..." />
+      </div>
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Association</th><th>Entité source</th><th>Entité cible</th><th>Traduction MLD</th><th>Règle</th></tr>
+        </thead>
+        <tbody id="rel-body"></tbody>
+      </table>
+    </section>
+
+    <section id="dictionnaire" class="panel">
+      <div class="toolbar">
+        <p style="color: var(--muted); font-size: 0.88rem;">Inventaire détaillé des attributs, types PostgreSQL et contraintes.</p>
+        <input type="search" id="dict-search" placeholder="Rechercher un attribut, type ou table..." />
+      </div>
+      <table>
+        <thead>
+          <tr><th>Table</th><th>Attribut</th><th>Type</th><th>Null</th><th>Contraintes</th><th>Description métier</th></tr>
+        </thead>
+        <tbody id="dict-body"></tbody>
+      </table>
+    </section>
+
+    <section id="regles" class="panel">
+      <table>
+        <thead>
+          <tr><th>Règle</th><th>Énoncé métier</th><th>Traduction BD / MCD</th></tr>
+        </thead>
+        <tbody id="rg-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const ENTITIES = [
+      { name: "UTILISATEUR", domain: "Identité & Accès", desc: "Compte authentifié par JWT", attrs: [
+        ["id", "SERIAL", "PK"], ["identifiant / username", "VARCHAR(64..100)", "UK"],
+        ["mot_de_passe_hash", "VARCHAR(255)", ""], ["role", "VARCHAR(20)", ""],
+        ["actif", "BOOLEAN", ""], ["cree_le", "TIMESTAMPTZ", ""]
+      ]},
+      { name: "ROLE", domain: "Identité & Accès", desc: "Profil de droits RBAC", attrs: [
+        ["id", "SERIAL", "PK"], ["code", "VARCHAR(30)", "UK"], ["libelle", "VARCHAR(100)", ""]
+      ]},
+      { name: "ETUDIANT", domain: "Scolarité", desc: "Fiche signalétique et état civil (RG-13)", attrs: [
+        ["id", "SERIAL", "PK"], ["matricule", "VARCHAR(20..32)", "UK"], ["nom", "VARCHAR(120)", ""],
+        ["prenom", "VARCHAR(120)", ""], ["email", "VARCHAR(120)", ""], ["date_naissance", "DATE", ""],
+        ["lieu_naissance", "VARCHAR(120)", ""], ["promotion", "VARCHAR(16)", ""],
+        ["specialite_id", "INTEGER", "FK"], ["utilisateur_id", "INTEGER", "FK UK"], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "ENSEIGNANT", domain: "Scolarité", desc: "Acteur pédagogique", attrs: [
+        ["id", "SERIAL", "PK"], ["matricule", "VARCHAR(32)", "UK"], ["nom", "VARCHAR(120)", ""],
+        ["prenom", "VARCHAR(120)", ""], ["email", "VARCHAR(120)", ""],
+        ["utilisateur_id", "INTEGER", "FK UK"], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "PERSONNEL_ADMINISTRATIF", domain: "Scolarité", desc: "Agent administratif de l'école", attrs: [
+        ["id", "SERIAL", "PK"], ["matricule", "VARCHAR(32)", "UK"], ["nom", "VARCHAR(120)", ""],
+        ["prenom", "VARCHAR(120)", ""], ["fonction", "VARCHAR(100)", ""],
+        ["utilisateur_id", "INTEGER", "FK UK"], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "CYCLE", domain: "Pédagogie", desc: "Licence ou Master (RG-03)", attrs: [
+        ["id", "SERIAL", "PK"], ["code", "VARCHAR(20..32)", "UK"], ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "CURSUS", domain: "Pédagogie", desc: "ITT, IPT, Ingénieurs, Administrateurs", attrs: [
+        ["id", "SERIAL", "PK"], ["cycle_id", "INTEGER", "FK"], ["code", "VARCHAR(20..32)", "UK"],
+        ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "NIVEAU", domain: "Pédagogie", desc: "Année d'étude (ITT1..3, IT1..2, ADM1..2)", attrs: [
+        ["id", "SERIAL", "PK"], ["cursus_id", "INTEGER", "FK"], ["code", "VARCHAR(20..32)", "UK"],
+        ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "FILIERE", domain: "Pédagogie", desc: "Subdivision d'un niveau (RG-04)", attrs: [
+        ["id", "SERIAL", "PK"], ["niveau_id", "INTEGER", "FK"], ["code", "VARCHAR(30..32)", "UK"],
+        ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "SPECIALITE", domain: "Pédagogie", desc: "Orientation SERES / SRM (RG-05)", attrs: [
+        ["id", "SERIAL", "PK"], ["cursus_id", "INTEGER", "FK"], ["niveau_id", "INTEGER", "FK"],
+        ["code", "VARCHAR(30..32)", "UK"], ["libelle", "VARCHAR(120)", ""], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "ANNEE_ACADEMIQUE", domain: "Pédagogie", desc: "Période universitaire (ex. 2026-2027)", attrs: [
+        ["id", "SERIAL", "PK"], ["code / libelle", "VARCHAR(16..20)", "UK"],
+        ["date_debut", "DATE", ""], ["date_fin", "DATE", ""], ["actif", "BOOLEAN", ""]
+      ]},
+      { name: "SEMESTRE", domain: "Pédagogie", desc: "Découpage S1 / S2", attrs: [
+        ["id", "SERIAL", "PK"], ["annee_academique_id", "INTEGER", "FK"], ["numero", "SMALLINT", "UK"]
+      ]},
+      { name: "UNITE_ENSEIGNEMENT", domain: "Pédagogie", desc: "UE rattachée à un niveau", attrs: [
+        ["id", "SERIAL", "PK"], ["niveau_id", "INTEGER", "FK"], ["annee_academique_id", "INTEGER", "FK"],
+        ["semestre_id", "INTEGER", "FK"], ["code", "VARCHAR(20..32)", "UK"], ["libelle", "VARCHAR(150)", ""],
+        ["credits", "SMALLINT", ""], ["coefficient", "NUMERIC(4,2)", ""], ["volume_horaire", "SMALLINT", ""]
+      ]},
+      { name: "MATIERE", domain: "Pédagogie", desc: "Composante d'une seule UE (FON-09)", attrs: [
+        ["id", "SERIAL", "PK"], ["ue_id", "INTEGER", "FK"], ["code", "VARCHAR(20..32)", "UK"], ["libelle", "VARCHAR(150)", ""]
+      ]},
+      { name: "INSCRIPTION", domain: "Inscriptions", desc: "Une active par étudiant et année (RG-01)", attrs: [
+        ["id", "SERIAL", "PK"], ["etudiant_id", "INTEGER", "FK"], ["annee_id", "INTEGER", "FK"],
+        ["niveau_id", "INTEGER", "FK"], ["filiere_id", "INTEGER", "FK"], ["specialite_id", "INTEGER", "FK"],
+        ["statut", "VARCHAR(16)", ""], ["cree_le", "TIMESTAMPTZ", ""]
+      ]},
+      { name: "AFFECTATION", domain: "Inscriptions", desc: "Enseignant affecté à une UE/année (RG-06)", attrs: [
+        ["id", "SERIAL", "PK"], ["enseignant_id", "INTEGER", "FK"], ["ue_id", "INTEGER", "FK"], ["annee_id", "INTEGER", "FK"]
+      ]},
+      { name: "NOTE", domain: "Évaluation", desc: "Note sur 20 (brouillon/publiee/verrouillee)", attrs: [
+        ["id", "SERIAL", "PK"], ["inscription_id", "INTEGER", "FK"], ["ue_id", "INTEGER", "FK"],
+        ["valeur", "NUMERIC(4,2)", ""], ["statut", "VARCHAR(12)", ""], ["saisi_par_id", "INTEGER", "FK"], ["modifie_le", "TIMESTAMPTZ", ""]
+      ]},
+      { name: "NOTE_HISTORIQUE", domain: "Évaluation", desc: "Traçabilité des modifications (RG-08)", attrs: [
+        ["id", "SERIAL", "PK"], ["note_id", "INTEGER", "FK"], ["ancienne_valeur", "NUMERIC(4,2)", ""],
+        ["nouvelle_valeur", "NUMERIC(4,2)", ""], ["auteur_id", "INTEGER", "FK"], ["modifie_le", "TIMESTAMPTZ", ""]
+      ]},
+      { name: "RESULTAT", domain: "Évaluation", desc: "Moyenne et décision par UE ou annuelle", attrs: [
+        ["id", "SERIAL", "PK"], ["inscription_id", "INTEGER", "FK"], ["ue_id", "INTEGER", "FK"],
+        ["moyenne", "NUMERIC(5,2)", ""], ["decision", "VARCHAR(30)", ""], ["publie", "BOOLEAN", ""]
+      ]},
+      { name: "SALLE", domain: "Planning", desc: "Salle d'enseignement et capacité", attrs: [
+        ["id", "SERIAL", "PK"], ["code", "VARCHAR(20)", "UK"], ["libelle", "VARCHAR(100)", ""], ["capacite", "SMALLINT", ""]
+      ]},
+      { name: "GROUPE", domain: "Planning", desc: "Groupe pédagogique d'un niveau", attrs: [
+        ["id", "SERIAL", "PK"], ["niveau_id", "INTEGER", "FK"], ["code", "VARCHAR(30)", "UK"]
+      ]},
+      { name: "CRENEAU", domain: "Planning", desc: "Séance sans conflit enseignant/salle/groupe", attrs: [
+        ["id", "SERIAL", "PK"], ["ue_id", "INTEGER", "FK"], ["enseignant_id", "INTEGER", "FK"],
+        ["annee_id", "INTEGER", "FK"], ["groupe_id", "INTEGER", "FK"], ["salle_id", "INTEGER", "FK"],
+        ["jour", "DATE", ""], ["debut", "TIME", ""], ["fin", "TIME", ""], ["publie", "BOOLEAN", ""]
+      ]},
+      { name: "NOTIFICATION", domain: "Documents & Notifs", desc: "Alerte utilisateur (FON-16)", attrs: [
+        ["id", "SERIAL", "PK"], ["utilisateur_id", "INTEGER", "FK"], ["titre", "VARCHAR(120)", ""],
+        ["message", "VARCHAR(500)", ""], ["lue", "BOOLEAN", ""], ["cree_le", "TIMESTAMPTZ", ""]
+      ]},
+      { name: "DOCUMENT_ACADEMIQUE", domain: "Documents & Notifs", desc: "PDF numéroté et figé (RG-12)", attrs: [
+        ["id", "SERIAL", "PK"], ["numero", "VARCHAR(32)", "UK"], ["type", "VARCHAR(32)", ""],
+        ["etudiant_id", "INTEGER", "FK"], ["enseignant_id", "INTEGER", "FK"], ["annee_id", "INTEGER", "FK"],
+        ["date_emission", "TIMESTAMPTZ", ""], ["contenu", "JSON", ""], ["cree_par_id", "INTEGER", "FK"]
+      ]}
+    ];
+
+    const RELATIONS = [
+      ["R-01", "POSSEDE_ROLE", "UTILISATEUR (1,n)", "ROLE (0,n)", "Table utilisateur_role ou colonne utilisateur.role", "FON-02"],
+      ["R-02", "COMPTE_ETUDIANT", "UTILISATEUR (0,1)", "ETUDIANT (0,1)", "etudiant.utilisateur_id UNIQUE FK", "FON-04"],
+      ["R-03", "COMPTE_ENSEIGNANT", "UTILISATEUR (0,1)", "ENSEIGNANT (0,1)", "enseignant.utilisateur_id UNIQUE FK", "FON-05"],
+      ["R-04", "COMPTE_PERSONNEL", "UTILISATEUR (0,1)", "PERSONNEL_ADMINISTRATIF (0,1)", "personnel_administratif.utilisateur_id UNIQUE FK", "FON-06"],
+      ["R-05", "APPARTIENT_CYCLE", "CURSUS (1,1)", "CYCLE (0,n)", "cursus.cycle_id FK", "RG-03"],
+      ["R-06", "APPARTIENT_CURSUS", "NIVEAU (1,1)", "CURSUS (0,n)", "niveau.cursus_id FK", "RG-03"],
+      ["R-07", "SUBDIVISE_NIVEAU", "FILIERE (1,1)", "NIVEAU (0,n)", "filiere.niveau_id FK + UNIQUE(id, niveau_id)", "RG-04"],
+      ["R-08", "ORIENTE_CURSUS", "SPECIALITE (0,1)", "CURSUS (0,n)", "specialite.cursus_id FK", "RG-05 / H-06"],
+      ["R-09", "ORIENTE_NIVEAU", "SPECIALITE (0,1)", "NIVEAU (0,n)", "specialite.niveau_id FK (XOR cursus_id)", "RG-05"],
+      ["R-10", "DECOUPE_ANNEE", "SEMESTRE (1,1)", "ANNEE_ACADEMIQUE (0,n)", "semestre.annee_academique_id FK", "Doc 2 §12"],
+      ["R-11", "PROGRAMME_NIVEAU", "UNITE_ENSEIGNEMENT (1,1)", "NIVEAU (0,n)", "unite_enseignement.niveau_id FK", "FON-09"],
+      ["R-14", "COMPOSE_UE", "MATIERE (1,1)", "UNITE_ENSEIGNEMENT (0,n)", "matiere.ue_id FK", "FON-09"],
+      ["R-15", "INSCRIT_ETUDIANT", "INSCRIPTION (1,1)", "ETUDIANT (0,n)", "inscription.etudiant_id FK", "FON-07 / FON-08"],
+      ["R-16", "INSCRIT_ANNEE", "INSCRIPTION (1,1)", "ANNEE_ACADEMIQUE (0,n)", "inscription.annee_id FK + UX actif", "RG-01"],
+      ["R-17", "INSCRIT_NIVEAU", "INSCRIPTION (1,1)", "NIVEAU (0,n)", "inscription.niveau_id FK", "RG-02"],
+      ["R-18", "INSCRIT_FILIERE", "INSCRIPTION (0,1)", "FILIERE (0,n)", "FK composite (filiere_id, niveau_id)", "RG-02 / RG-04"],
+      ["R-20", "AFFECTER (ternaire)", "ENSEIGNANT × UE × ANNEE", "AFFECTATION", "UNIQUE(enseignant_id, ue_id, annee_id)", "RG-06"],
+      ["R-21", "OBTIENT_NOTE", "NOTE (1,1)", "INSCRIPTION (0,n)", "note.inscription_id FK", "FON-10"],
+      ["R-22", "EVALUE_UE", "NOTE (1,1)", "UNITE_ENSEIGNEMENT (0,n)", "note.ue_id FK + UNIQUE(inscription_id, ue_id)", "RG-07"],
+      ["R-24", "HISTORISE_NOTE", "NOTE_HISTORIQUE (1,1)", "NOTE (0,n)", "note_historique.note_id FK", "RG-08"],
+      ["R-26", "SYNTHETISE_RESULTAT", "RESULTAT (1,1)", "INSCRIPTION (0,n)", "resultat.inscription_id FK", "FON-11"],
+      ["R-29", "CRENEAU_UE", "CRENEAU (1,1)", "UNITE_ENSEIGNEMENT (0,n)", "creneau.ue_id FK", "FON-13"],
+      ["R-30", "CRENEAU_ENSEIGNANT", "CRENEAU (1,1)", "ENSEIGNANT (0,n)", "creneau.enseignant_id FK + EXCLUDE GiST", "RG-09"],
+      ["R-31", "CRENEAU_SALLE", "CRENEAU (1,1)", "SALLE (0,n)", "creneau.salle_id FK + EXCLUDE GiST", "RG-10"],
+      ["R-32", "CRENEAU_GROUPE", "CRENEAU (1,1)", "GROUPE (0,n)", "creneau.groupe_id FK + EXCLUDE GiST", "Doc 1 §12"],
+      ["R-34", "DESTINATAIRE_NOTIF", "NOTIFICATION (1,1)", "UTILISATEUR (0,n)", "notification.utilisateur_id FK", "FON-16"],
+      ["R-35", "DOCUMENT_ETUDIANT", "DOCUMENT_ACADEMIQUE (0,1)", "ETUDIANT (0,n)", "document.etudiant_id FK", "RG-11 / RG-12"]
+    ];
+
+    const RULES = [
+      ["RG-01", "Un étudiant ne peut avoir qu'une seule inscription active par année académique.", "Index unique partiel ux_inscription_active ON (etudiant_id, annee_id) WHERE statut = 'active'."],
+      ["RG-02", "Un étudiant est rattaché à un niveau et, le cas échéant, à une filière et une spécialité.", "Clés étrangères niveau_id (NOT NULL), filiere_id et specialite_id sur INSCRIPTION."],
+      ["RG-03", "Un niveau appartient à un seul cursus ; un cursus appartient à un seul cycle.", "Clés étrangères obligatoires niveau.cursus_id et cursus.cycle_id."],
+      ["RG-04", "Une filière appartient à un seul niveau.", "filiere.niveau_id NOT NULL + FK composite depuis INSCRIPTION."],
+      ["RG-05", "Une spécialité est rattachée à un cursus ou à un niveau selon configuration.", "Contrainte XOR (cursus_id IS NULL) <> (niveau_id IS NULL) ou rattachement cursus (H-06)."],
+      ["RG-06", "Une note est saisie uniquement par un enseignant affecté à l'UE pour l'année en cours.", "Contrôle d'existence dans AFFECTATION(enseignant_id, ue_id, annee_id)."],
+      ["RG-07", "Une note est comprise entre 0 et 20.", "Contrainte SQL CHECK (valeur >= 0 AND valeur <= 20)."],
+      ["RG-08", "Une note publiée ne peut être modifiée que par la scolarité, avec traçabilité.", "Journal immuable NOTE_HISTORIQUE (ancienne_valeur, nouvelle_valeur, auteur, horodatage)."],
+      ["RG-09", "Un enseignant ne peut pas occuper deux créneaux qui se chevauchent.", "Contrainte EXCLUDE USING gist (enseignant_id WITH =, plage WITH &&) + service EDT."],
+      ["RG-10", "Une salle ne peut accueillir deux créneaux simultanés.", "Contrainte EXCLUDE USING gist (salle_id WITH =, plage WITH &&) + service EDT."],
+      ["RG-11", "Un étudiant ne consulte que ses propres notes et documents.", "Filtrage par utilisateur_id -> etudiant_id et statut IN ('publiee','verrouillee')."],
+      ["RG-12", "Tout document académique conserve son numéro et sa date d'émission.", "numero UNIQUE NOT NULL, date_emission NOT NULL, contenu JSON figé à l'émission."],
+      ["RG-13", "Un étudiant ayant des notes n'est jamais supprimé physiquement ; il est désactivé.", "Booléen actif = FALSE, aucun ON DELETE CASCADE sur etudiant."],
+      ["RG-14", "Les données pédagogiques sont modifiées par l'administrateur uniquement.", "Contrôle RBAC rôle 'administrateur' sur cycle, cursus, niveau, filiere, specialite."]
+    ];
+
+    const domains = ["Tous", ...new Set(ENTITIES.map(e => e.domain))];
+    let currentDomain = "Tous";
+
+    function renderFilters() {
+      const box = document.getElementById("domain-filters");
+      box.innerHTML = domains.map(d =>
+        `<button class="chip ${d === currentDomain ? "active" : ""}" data-domain="${d}">${d}</button>`
+      ).join("");
+      box.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentDomain = btn.dataset.domain;
+          renderFilters();
+          renderEntities();
+        });
+      });
+    }
+
+    function renderEntities() {
+      const q = document.getElementById("entity-search").value.trim().toLowerCase();
+      const filtered = ENTITIES.filter(e => {
+        if (currentDomain !== "Tous" && e.domain !== currentDomain) return false;
+        if (!q) return true;
+        return e.name.toLowerCase().includes(q)
+          || e.desc.toLowerCase().includes(q)
+          || e.attrs.some(([a]) => a.toLowerCase().includes(q));
+      });
+      document.getElementById("entity-grid").innerHTML = filtered.map(e => `
+        <article class="entity-card">
+          <div class="entity-head">
+            <span class="entity-name">${e.name}</span>
+            <span class="entity-domain">${e.domain}</span>
+          </div>
+          <p class="entity-desc">${e.desc}</p>
+          <ul class="attr-list">
+            ${e.attrs.map(([name, type, keys]) => {
+              const badges = keys.split(" ").filter(Boolean).map(k =>
+                `<span class="key-tag ${k.toLowerCase()}">${k}</span>`
+              ).join("");
+              return `<li><span>${badges}${name}</span><span class="attr-type">${type}</span></li>`;
+            }).join("")}
+          </ul>
+        </article>
+      `).join("");
+    }
+
+    function renderRelations() {
+      const q = document.getElementById("rel-search").value.trim().toLowerCase();
+      const rows = RELATIONS.filter(r => r.some(c => c.toLowerCase().includes(q)));
+      document.getElementById("rel-body").innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r[0]}</strong></td>
+          <td><code>${r[1]}</code></td>
+          <td>${r[2]}</td>
+          <td>${r[3]}</td>
+          <td><code>${r[4]}</code></td>
+          <td><span class="rg-badge">${r[5]}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderDictionary() {
+      const q = document.getElementById("dict-search").value.trim().toLowerCase();
+      const rows = [];
+      ENTITIES.forEach(e => {
+        e.attrs.forEach(([attr, type, keys]) => {
+          const line = `${e.name} ${attr} ${type} ${keys} ${e.desc}`.toLowerCase();
+          if (!q || line.includes(q)) {
+            rows.push(`<tr>
+              <td><strong>${e.name.toLowerCase()}</strong></td>
+              <td><code>${attr}</code></td>
+              <td><code>${type}</code></td>
+              <td>${keys.includes("PK") || attr === "nom" || attr === "code" ? "Non" : "Selon règle"}</td>
+              <td>${keys || "—"}</td>
+              <td>${e.desc}</td>
+            </tr>`);
+          }
+        });
+      });
+      document.getElementById("dict-body").innerHTML = rows.join("");
+    }
+
+    function renderRules() {
+      document.getElementById("rg-body").innerHTML = RULES.map(r => `
+        <tr>
+          <td><span class="rg-badge">${r[0]}</span></td>
+          <td>${r[1]}</td>
+          <td><code>${r[2]}</code></td>
+        </tr>
+      `).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("entity-search").addEventListener("input", renderEntities);
+    document.getElementById("rel-search").addEventListener("input", renderRelations);
+    document.getElementById("dict-search").addEventListener("input", renderDictionary);
+
+    renderFilters();
+    renderEntities();
+    renderRelations();
+    renderDictionary();
+    renderRules();
+  </script>
+</body>
+</html>

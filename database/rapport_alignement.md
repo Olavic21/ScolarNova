@@ -1,4 +1,4 @@
-# Rapport d'Alignement Base de Données ↔ Backend — ScolarNova
+# Rapport d'Alignement Base de Données ↔ Backend — SIGIS
 
 **Auteur** : Membre 2 — Pôle Base de données 1 (BD 1)  
 **Sources comparées** :
@@ -12,6 +12,15 @@
 
 Les trois pôles ont bien respecté le périmètre fonctionnel et les règles métier `RG-01` à `RG-14`. Toutefois, le développement parallèle entre la branche `backend` (qui a déjà avancé jusqu'aux routes de réinscription et notifications) et la branche `feature/database-schema` (schéma PostgreSQL pur) a fait apparaître **10 écarts structurels**.  
 Conformément au Document 3 (§12) et au Document 4 (§14), ces écarts doivent être arbitrés lors du point de synchronisation avant toute fusion dans `develop`.
+
+---
+
+## État de synchronisation au 29 décembre 2026
+
+- Le coefficient des UE est désormais présent dans les modèles SQLAlchemy et dans la migration `b7d8e9f0a1b2`.
+- La table `resultat` est désormais persistée dans SQLAlchemy et Alembic.
+- Les attestations de réussite utilisent cette persistance avec les notes publiées ou verrouillées.
+- Les écarts historiques restants concernent notamment `inscription.filiere_id`, les spécialités, les semestres et la normalisation PostgreSQL des créneaux.
 
 ---
 

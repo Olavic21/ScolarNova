@@ -24,3 +24,4 @@ class Creneau(Base):
     debut: Mapped[time] = mapped_column(Time)
     fin: Mapped[time] = mapped_column(Time)
     publie: Mapped[bool] = mapped_column(Boolean, default=False)
+    salle_id: Mapped[int | None] = mapped_column(ForeignKey("salle.id"), nullable=True)

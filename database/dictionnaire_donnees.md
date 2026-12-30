@@ -1,4 +1,4 @@
-# Dictionnaire des Données — ScolarNova
+# Dictionnaire des Données — SIGIS
 
 **Auteur** : Membre 2 — Pôle Base de données 1 (BD 1)  
 **Référence** : Documents 1 & 2, schéma PostgreSQL (`01_schema.sql`) et modèles SQLAlchemy (`backend/app/models/`)  

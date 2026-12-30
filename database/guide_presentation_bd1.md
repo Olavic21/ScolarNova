@@ -65,7 +65,7 @@ Ce document résume **tout ce qui a été réalisé pour la partie BD 1 (Membre 
 
 ```powershell
 # Vérifier ta branche et ton historique local
-cd C:\Users\LENOVO\.gemini\antigravity\scratch\ScolarNova
+cd C:\Users\LENOVO\.gemini\antigravity\scratch\SIGIS
 git status
 git log -n 2
 

@@ -28,6 +28,11 @@ class Etudiant(Base):
     specialite_id: Mapped[int | None] = mapped_column(
         ForeignKey("specialite.id", name="fk_etudiant_specialite"), nullable=True
     )
+    sexe: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    telephone: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    adresse: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    dataset_id: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True)
+    dataset_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
 
 class Enseignant(Base):
@@ -42,3 +47,5 @@ class Enseignant(Base):
     utilisateur_id: Mapped[int | None] = mapped_column(
         ForeignKey("utilisateur.id"), unique=True, nullable=True
     )
+    dataset_id: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True)
+    dataset_type: Mapped[str | None] = mapped_column(String(32), nullable=True)

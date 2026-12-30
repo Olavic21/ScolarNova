@@ -9,8 +9,10 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-# Textes provisoires : à remplacer par les informations officielles de l'établissement (point à valider)
-ETABLISSEMENT = "SUP'PTIC"
+# Identité SIGIS ; le code « SCN » des numéros est conservé pour compatibilité
+# avec les documents déjà émis (voir documents_service.CODE_ETABLISSEMENT).
+ETABLISSEMENT = "SIGIS — SUP'PTIC"
+BASELINE = "L'intelligence au service de la gestion académique"
 SIGNATAIRE = "Le responsable de la scolarité"
 
 POLICE = "Times-Roman"
@@ -79,7 +81,9 @@ def rendre_certificat(contenu: dict, numero: str, date_emission: date) -> bytes:
 
     story = [
         Paragraph(_e(ETABLISSEMENT), ENTETE),
-        Spacer(1, 1.2 * cm),
+        Paragraph(_e(BASELINE), ParagraphStyle("baseline", fontName=POLICE, fontSize=9, leading=12,
+                                               alignment=TA_CENTER, textColor=colors.HexColor("#64748B"))),
+        Spacer(1, 1.0 * cm),
         Paragraph("CERTIFICAT DE SCOLARITÉ", TITRE),
         Paragraph(f"{SIGNATAIRE} certifie que :", CORPS),
         Spacer(1, 0.3 * cm),
@@ -119,7 +123,9 @@ def rendre_releve(contenu: dict, numero: str, date_emission: date) -> bytes:
     moyenne = "non calculable" if contenu["moyenne"] is None else f"{contenu['moyenne']:.2f} / 20"
     story = [
         Paragraph(_e(ETABLISSEMENT), ENTETE),
-        Spacer(1, 1 * cm),
+        Paragraph(_e(BASELINE), ParagraphStyle("baseline_r", fontName=POLICE, fontSize=9, leading=12,
+                                               alignment=TA_CENTER, textColor=colors.HexColor("#64748B"))),
+        Spacer(1, 0.8 * cm),
         Paragraph("RELEVÉ DE NOTES", TITRE),
         Paragraph(f"Étudiant(e) : <b>{_e(e['prenom'])} {_e(e['nom'])}</b>, "
                   f"matricule <b>{_e(e['matricule'])}</b>", CORPS),
@@ -131,6 +137,35 @@ def rendre_releve(contenu: dict, numero: str, date_emission: date) -> bytes:
         Paragraph(f"Crédits validés : <b>{contenu['credits_valides']} / {contenu['credits_total']}</b>", CORPS),
         Paragraph(f"Moyenne pondérée par les crédits : <b>{moyenne}</b>", CORPS),
         Spacer(1, 1.5 * cm),
+        Paragraph("Signature et cachet :", CORPS),
+    ]
+    return _construire(story, numero, date_emission)
+
+
+def rendre_attestation(contenu: dict, numero: str, date_emission: date) -> bytes:
+    e = contenu["etudiant"]
+    story = [
+        Paragraph(_e(ETABLISSEMENT), ENTETE),
+        Paragraph(_e(BASELINE), ParagraphStyle("baseline_a", fontName=POLICE, fontSize=9,
+                                               leading=12, alignment=TA_CENTER,
+                                               textColor=colors.HexColor("#64748B"))),
+        Spacer(1, 1.0 * cm),
+        Paragraph("ATTESTATION DE RÉUSSITE", TITRE),
+        Paragraph(
+            f"{SIGNATAIRE} atteste que <b>{_e(e['prenom'])} {_e(e['nom'])}</b>, "
+            f"matricule <b>{_e(e['matricule'])}</b>, a obtenu une moyenne générale "
+            f"de <b>{contenu['moyenne']:.2f} / 20</b> "
+            f"pour l'année académique {_e(contenu['annee'])}.",
+            CORPS,
+        ),
+        Spacer(1, 0.3 * cm),
+        Paragraph(
+            f"Décision académique : <b>{_e(contenu['decision'])}</b>. "
+            "Cette attestation est fondée exclusivement sur les notes publiées ou verrouillées.",
+            CORPS,
+        ),
+        Spacer(1, 1.5 * cm),
+        Paragraph(f"Fait le {date_emission:%d/%m/%Y}", CORPS),
         Paragraph("Signature et cachet :", CORPS),
     ]
     return _construire(story, numero, date_emission)

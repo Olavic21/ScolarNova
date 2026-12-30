@@ -1,4 +1,8 @@
-from sqlalchemy import Boolean, ForeignKey, Integer, String, UniqueConstraint
+from decimal import Decimal
+
+from datetime import date
+
+from sqlalchemy import Boolean, Date, ForeignKey, Integer, Numeric, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -12,6 +16,8 @@ class AnneeAcademique(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(String(16), unique=True)
     actif: Mapped[bool] = mapped_column(Boolean, default=True)
+    dataset_id: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True)
+    dataset_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
 
 class UniteEnseignement(Base):
@@ -25,6 +31,12 @@ class UniteEnseignement(Base):
     code: Mapped[str] = mapped_column(String(32))
     libelle: Mapped[str] = mapped_column(String(120))
     credits: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    coefficient: Mapped[Decimal] = mapped_column(Numeric(4, 2), default=Decimal("1.00"))
+    volume_horaire: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    semestre: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    filiere_id: Mapped[int | None] = mapped_column(ForeignKey("filiere.id"), nullable=True)
+    dataset_id: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True)
+    dataset_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
     actif: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
@@ -53,6 +65,11 @@ class Inscription(Base):
     niveau_id: Mapped[int] = mapped_column(ForeignKey("niveau.id"))
     annee_id: Mapped[int] = mapped_column(ForeignKey("annee_academique.id"))
     statut: Mapped[str] = mapped_column(String(16), default="active")
+    filiere_id: Mapped[int | None] = mapped_column(ForeignKey("filiere.id"), nullable=True)
+    date_inscription = mapped_column(Date, nullable=True)
+    type_inscription: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    dataset_id: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True)
+    dataset_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
 
 class Affectation(Base):

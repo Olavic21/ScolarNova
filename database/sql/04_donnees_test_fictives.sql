@@ -1,5 +1,5 @@
 -- ============================================================================
--- ScolarNova — Jeu de donnees fictives de demonstration et tests (H-03)
+-- SIGIS — Jeu de donnees fictives de demonstration et tests (H-03)
 -- Auteur : Membre 2 (Pole Base de donnees 1)
 -- Prerequis : executer apres 01_schema.sql et 02_seed.sql
 -- ============================================================================

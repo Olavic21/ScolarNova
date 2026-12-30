@@ -1,4 +1,4 @@
-# Modèle Conceptuel des Données (MCD) — ScolarNova
+# Modèle Conceptuel des Données (MCD) — SIGIS
 
 **Auteur** : Membre 2 — Pôle Base de données 1 (BD 1)  
 **Référence** : Document 1 (Cahier des charges v1.0), Document 2 (Architecture technique v1.0)  
@@ -8,7 +8,7 @@
 
 ## 1. Principes de modélisation et domaines
 
-Conformément aux documents de cadrage et d'architecture, le système d'information de **ScolarNova** est organisé en **7 domaines** afin de garantir la lisibilité, la séparation des responsabilités et l'évolutivité sans modification du code :
+Conformément aux documents de cadrage et d'architecture, le système d'information de **SIGIS** est organisé en **7 domaines** afin de garantir la lisibilité, la séparation des responsabilités et l'évolutivité sans modification du code :
 
 1. **Identité et accès** : comptes de connexion, rôles et permissions (`UTILISATEUR`, `ROLE`).
 2. **Scolarité (Acteurs)** : fiches signalétiques des personnes physiques (`ETUDIANT`, `ENSEIGNANT`, `PERSONNEL_ADMINISTRATIF`).

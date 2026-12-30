@@ -90,7 +90,7 @@ def publier_note(db: Session, note_id: int) -> Note:
     ue = db.get(UniteEnseignement, note.ue_id)
     libelle_ue = ue.code if ue else "inconnue"
     notifier_etudiant(db, inscription.etudiant_id, "Nouvelle note publiée",
-                      f"Une note a été publiée pour l'UE {libelle_ue}.")
+                      f"Une note a été publiée pour l'UE {libelle_ue}.", categorie="notes")
     return _commit(db, note)
 
 def list_notes(db: Session) -> list[Note]:

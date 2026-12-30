@@ -1,9 +1,16 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ScolarNova API",
-    "description": "API REST de gestion de la scolarité ScolarNova.",
-    "version": "0.12.0"
+    "title": "SIGIS API",
+    "description": "SIGIS (Système Intégré de Gestion des Informations Scolaires) — API REST de gestion académique, administrative et pédagogique.",
+    "contact": {
+      "name": "Équipe SIGIS",
+      "email": "sigis@supptic.cm"
+    },
+    "license": {
+      "name": "Projet académique SIGIS"
+    },
+    "version": "1.0.0"
   },
   "paths": {
     "/api/health": {
@@ -72,6 +79,88 @@
         }
       }
     },
+    "/api/auth/login/gestion": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Login Gestion",
+        "operationId": "login_gestion_api_auth_login_gestion_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login/etudiant": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Login Etudiant",
+        "operationId": "login_etudiant_api_auth_login_etudiant_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/me": {
       "get": {
         "tags": [
@@ -98,24 +187,21 @@
         ]
       }
     },
-    "/api/users": {
-      "get": {
+    "/api/auth/refresh": {
+      "post": {
         "tags": [
-          "utilisateurs"
+          "authentification"
         ],
-        "summary": "List Users",
-        "operationId": "list_users_api_users_get",
+        "summary": "Refresh",
+        "description": "Émet un nouveau jeton pour une session active, sans re-saisir les identifiants.",
+        "operationId": "refresh_api_auth_refresh_post",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/UserRead"
-                  },
-                  "type": "array",
-                  "title": "Response List Users Api Users Get"
+                  "$ref": "#/components/schemas/TokenResponse"
                 }
               }
             }
@@ -126,6 +212,326 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Logout",
+        "description": "Révoque le jeton courant (côté serveur) jusqu'à son expiration.",
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/roles": {
+      "get": {
+        "tags": [
+          "utilisateurs"
+        ],
+        "summary": "List Roles",
+        "operationId": "list_roles_api_users_roles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": [
+          "utilisateurs"
+        ],
+        "summary": "List Users",
+        "operationId": "list_users_api_users_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Recherche par identifiant",
+              "title": "Q"
+            },
+            "description": "Recherche par identifiant"
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Role"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserRead"
+                  },
+                  "title": "Response List Users Api Users Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "utilisateurs"
+        ],
+        "summary": "Create User",
+        "operationId": "create_user_api_users_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/pages": {
+      "get": {
+        "tags": [
+          "utilisateurs"
+        ],
+        "summary": "List Users Paginated",
+        "operationId": "list_users_paginated_api_users_pages_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Role"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Numéro de page (1-based)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Numéro de page (1-based)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Nombre d'éléments par page",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Nombre d'éléments par page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Users Paginated Api Users Pages Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/{user_id}": {
+      "patch": {
+        "tags": [
+          "utilisateurs"
+        ],
+        "summary": "Update User",
+        "operationId": "update_user_api_users__user_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/referentiel/arbre": {
@@ -804,6 +1210,155 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "étudiants"
+        ],
+        "summary": "Create Compte Etudiant",
+        "operationId": "create_compte_etudiant_api_etudiants__item_id__compte_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompteEtudiantCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtudiantRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/etudiants/import": {
+      "post": {
+        "tags": [
+          "étudiants"
+        ],
+        "summary": "Import Etudiants",
+        "operationId": "import_etudiants_api_etudiants_import_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_etudiants_api_etudiants_import_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Import Etudiants Api Etudiants Import Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/etudiants/avec-compte": {
+      "post": {
+        "tags": [
+          "étudiants"
+        ],
+        "summary": "Create Etudiant Avec Compte",
+        "operationId": "create_etudiant_avec_compte_api_etudiants_avec_compte_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EtudiantAvecCompteCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtudiantRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/enseignants": {
@@ -1511,6 +2066,34 @@
       }
     },
     "/api/matieres": {
+      "get": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "List Matieres",
+        "operationId": "list_matieres_api_matieres_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MatiereRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Matieres Api Matieres Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
       "post": {
         "tags": [
           "académique"
@@ -1628,6 +2211,89 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/inscriptions/mes-inscriptions": {
+      "get": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "List Mes Inscriptions",
+        "description": "RG-11 : l'étudiant ne consulte que son propre parcours d'inscription.",
+        "operationId": "list_mes_inscriptions_api_inscriptions_mes_inscriptions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InscriptionRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Mes Inscriptions Api Inscriptions Mes Inscriptions Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/etudiants/{etudiant_id}/inscriptions": {
+      "get": {
+        "tags": [
+          "académique"
+        ],
+        "summary": "List Inscriptions Etudiant",
+        "description": "Inscriptions d'un étudiant : staff ou propriétaire uniquement (RG-11).",
+        "operationId": "list_inscriptions_etudiant_api_etudiants__etudiant_id__inscriptions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "etudiant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Etudiant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InscriptionRead"
+                  },
+                  "title": "Response List Inscriptions Etudiant Api Etudiants  Etudiant Id  Inscriptions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/affectations": {
@@ -1928,6 +2594,38 @@
         }
       }
     },
+    "/api/notes/historique": {
+      "get": {
+        "tags": [
+          "notes"
+        ],
+        "summary": "List Historique",
+        "description": "Historique des modifications et déverrouillages de notes (RG-08).",
+        "operationId": "list_historique_api_notes_historique_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "type": "array",
+                  "title": "Response List Historique Api Notes Historique Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/notes/mes-notes": {
       "get": {
         "tags": [
@@ -2203,6 +2901,116 @@
         ]
       }
     },
+    "/api/documents/attestation-reussite": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Attestation Reussite",
+        "operationId": "attestation_reussite_api_documents_attestation_reussite_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/documents": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "List Documents",
+        "description": "Documents émis : tout pour la scolarité, uniquement les siens pour un étudiant (RG-11).",
+        "operationId": "list_documents_api_documents_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "certificat_scolarite",
+                    "releve_notes",
+                    "attestation_reussite"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentListItem"
+                  },
+                  "title": "Response List Documents Api Documents Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documents/{document_id}/pdf": {
       "get": {
         "tags": [
@@ -2429,6 +3237,54 @@
         ]
       }
     },
+    "/api/notifications/stats": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Stats Notifications",
+        "operationId": "stats_notifications_api_notifications_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/notifications/tout-lire": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "Marquer Tout Lu",
+        "operationId": "marquer_tout_lu_api_notifications_tout_lire_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/notifications/{notification_id}/lue": {
       "post": {
         "tags": [
@@ -2474,6 +3330,480 @@
             }
           }
         }
+      }
+    },
+    "/api/dashboard/stats": {
+      "get": {
+        "tags": [
+          "tableaux de bord"
+        ],
+        "summary": "Get Stats",
+        "description": "Indicateurs calculés en temps réel depuis PostgreSQL, adaptés au rôle connecté.",
+        "operationId": "get_stats_api_dashboard_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/enseignant/ues": {
+      "get": {
+        "tags": [
+          "espace enseignant"
+        ],
+        "summary": "Mes Ues",
+        "operationId": "mes_ues_api_enseignant_ues_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/enseignant/classes": {
+      "get": {
+        "tags": [
+          "espace enseignant"
+        ],
+        "summary": "Mes Classes",
+        "operationId": "mes_classes_api_enseignant_classes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/enseignant/etudiants": {
+      "get": {
+        "tags": [
+          "espace enseignant"
+        ],
+        "summary": "Mes Etudiants",
+        "description": "Étudiants des UE affectées, avec l'état de saisie de leur note (pour la saisie en lot).",
+        "operationId": "mes_etudiants_api_enseignant_etudiants_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ue_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ue Id"
+            }
+          },
+          {
+            "name": "annee_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Annee Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recherche": {
+      "get": {
+        "tags": [
+          "recherche globale"
+        ],
+        "summary": "Rechercher",
+        "operationId": "rechercher_api_recherche_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100,
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 30,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profil": {
+      "get": {
+        "tags": [
+          "profil"
+        ],
+        "summary": "Mon Profil",
+        "operationId": "mon_profil_api_profil_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/audit": {
+      "get": {
+        "tags": [
+          "journal d'audit"
+        ],
+        "summary": "List Operations",
+        "operationId": "list_operations_api_audit_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "ressource",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ressource"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Numéro de page (1-based)",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Numéro de page (1-based)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Nombre d'éléments par page",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "Nombre d'éléments par page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dataset/institution": {
+      "get": {
+        "tags": [
+          "dataset institutionnel"
+        ],
+        "summary": "Institution",
+        "operationId": "institution_api_dataset_institution_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dataset/sources": {
+      "get": {
+        "tags": [
+          "dataset institutionnel"
+        ],
+        "summary": "Sources",
+        "operationId": "sources_api_dataset_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dataset/semestres": {
+      "get": {
+        "tags": [
+          "dataset institutionnel"
+        ],
+        "summary": "Semestres",
+        "operationId": "semestres_api_dataset_semestres_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dataset/salles": {
+      "get": {
+        "tags": [
+          "dataset institutionnel"
+        ],
+        "summary": "Salles",
+        "operationId": "salles_api_dataset_salles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dataset/actualites": {
+      "get": {
+        "tags": [
+          "dataset institutionnel"
+        ],
+        "summary": "Actualites",
+        "operationId": "actualites_api_dataset_actualites_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dataset/documents-institutionnels": {
+      "get": {
+        "tags": [
+          "dataset institutionnel"
+        ],
+        "summary": "Documents",
+        "operationId": "documents_api_dataset_documents_institutionnels_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dataset/resultats": {
+      "get": {
+        "tags": [
+          "dataset institutionnel"
+        ],
+        "summary": "Mes Resultats",
+        "operationId": "mes_resultats_api_dataset_resultats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     }
   },
@@ -2570,6 +3900,42 @@
           "actif"
         ],
         "title": "AnneeRead"
+      },
+      "Body_import_etudiants_api_etudiants_import_post": {
+        "properties": {
+          "fichier": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Fichier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fichier"
+        ],
+        "title": "Body_import_etudiants_api_etudiants_import_post"
+      },
+      "CompteEtudiantCreate": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "CompteEtudiantCreate"
       },
       "CreneauCreate": {
         "properties": {
@@ -2877,6 +4243,78 @@
         ],
         "title": "CycleTree"
       },
+      "DocumentListItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "numero": {
+            "type": "string",
+            "title": "Numero"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "etudiant_id": {
+            "type": "integer",
+            "title": "Etudiant Id"
+          },
+          "annee_id": {
+            "type": "integer",
+            "title": "Annee Id"
+          },
+          "date_emission": {
+            "type": "string",
+            "format": "date",
+            "title": "Date Emission"
+          },
+          "etudiant_nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etudiant Nom"
+          },
+          "etudiant_matricule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etudiant Matricule"
+          },
+          "annee_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annee Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "numero",
+          "type",
+          "etudiant_id",
+          "annee_id",
+          "date_emission"
+        ],
+        "title": "DocumentListItem"
+      },
       "DocumentRead": {
         "properties": {
           "id": {
@@ -2933,6 +4371,168 @@
           "annee_id"
         ],
         "title": "DocumentRequest"
+      },
+      "EtudiantAvecCompteCreate": {
+        "properties": {
+          "date_naissance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Naissance"
+          },
+          "lieu_naissance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieu Naissance"
+          },
+          "nom_pere": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom Pere"
+          },
+          "nom_mere": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom Mere"
+          },
+          "promotion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promotion",
+            "examples": [
+              "2024-2027"
+            ]
+          },
+          "specialite_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialite Id"
+          },
+          "sexe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sexe"
+          },
+          "telephone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telephone"
+          },
+          "adresse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adresse"
+          },
+          "matricule": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Matricule"
+          },
+          "nom": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nom"
+          },
+          "prenom": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Prenom"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "username": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matricule",
+          "nom",
+          "prenom",
+          "username",
+          "password"
+        ],
+        "title": "EtudiantAvecCompteCreate"
       },
       "EtudiantCreate": {
         "properties": {
@@ -3009,6 +4609,39 @@
               }
             ],
             "title": "Specialite Id"
+          },
+          "sexe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sexe"
+          },
+          "telephone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telephone"
+          },
+          "adresse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adresse"
           },
           "matricule": {
             "type": "string",
@@ -3124,6 +4757,39 @@
               }
             ],
             "title": "Specialite Id"
+          },
+          "sexe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sexe"
+          },
+          "telephone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telephone"
+          },
+          "adresse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adresse"
           },
           "id": {
             "type": "integer",
@@ -3255,6 +4921,39 @@
               }
             ],
             "title": "Specialite Id"
+          },
+          "sexe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sexe"
+          },
+          "telephone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telephone"
+          },
+          "adresse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adresse"
           },
           "matricule": {
             "anyOf": [
@@ -3428,6 +5127,40 @@
           "statut": {
             "type": "string",
             "title": "Statut"
+          },
+          "filiere_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filiere Id"
+          },
+          "date_inscription": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Inscription"
+          },
+          "type_inscription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type Inscription"
           }
         },
         "type": "object",
@@ -3466,6 +5199,21 @@
             "maxLength": 128,
             "minLength": 1,
             "title": "Password"
+          },
+          "portal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "gestion",
+                  "etudiant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portal"
           }
         },
         "type": "object",
@@ -3713,6 +5461,11 @@
             "type": "string",
             "title": "Message"
           },
+          "categorie": {
+            "type": "string",
+            "title": "Categorie",
+            "default": "systeme"
+          },
           "lue": {
             "type": "boolean",
             "title": "Lue"
@@ -3889,6 +5642,17 @@
         "title": "PersonneUpdate",
         "description": "Tous les champs sont facultatifs ; seuls les champs envoyés sont modifiés."
       },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "administrateur",
+          "scolarite",
+          "enseignant",
+          "etudiant",
+          "administratif"
+        ],
+        "title": "Role"
+      },
       "SpecialiteCreate": {
         "properties": {
           "cursus_id": {
@@ -3963,6 +5727,18 @@
           "role": {
             "type": "string",
             "title": "Role"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
           }
         },
         "type": "object",
@@ -4001,6 +5777,46 @@
               }
             ],
             "title": "Credits"
+          },
+          "coefficient": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Coefficient",
+            "default": 1.0
+          },
+          "volume_horaire": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Horaire"
+          },
+          "semestre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semestre"
+          },
+          "filiere_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filiere Id"
           }
         },
         "type": "object",
@@ -4040,6 +5856,43 @@
             ],
             "title": "Credits"
           },
+          "coefficient": {
+            "type": "number",
+            "title": "Coefficient"
+          },
+          "volume_horaire": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Horaire"
+          },
+          "semestre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semestre"
+          },
+          "filiere_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filiere Id"
+          },
           "actif": {
             "type": "boolean",
             "title": "Actif"
@@ -4052,9 +5905,46 @@
           "code",
           "libelle",
           "credits",
+          "coefficient",
+          "volume_horaire",
+          "semestre",
+          "filiere_id",
           "actif"
         ],
         "title": "UeRead"
+      },
+      "UserCreate": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^(administrateur|scolarite|enseignant|etudiant|administratif)$",
+            "title": "Role"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password",
+          "role"
+        ],
+        "title": "UserCreate"
       },
       "UserRead": {
         "properties": {
@@ -4083,6 +5973,35 @@
           "actif"
         ],
         "title": "UserRead"
+      },
+      "UserUpdate": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(administrateur|scolarite|enseignant|etudiant|administratif)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "actif": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actif"
+          }
+        },
+        "type": "object",
+        "title": "UserUpdate"
       },
       "ValidationError": {
         "properties": {

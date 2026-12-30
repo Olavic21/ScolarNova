@@ -8,12 +8,14 @@ from app.services.common import get_or_404
 from app.services.errors import ForbiddenError
 
 
-def notifier_etudiant(db: Session, etudiant_id: int, titre: str, message: str) -> None:
+def notifier_etudiant(db: Session, etudiant_id: int, titre: str, message: str,
+                      categorie: str = "systeme") -> None:
     """Ajoute une notification au compte de l'étudiant, s'il en a un. Le commit est fait par l'appelant."""
     etudiant = db.get(Etudiant, etudiant_id)
     if etudiant is None or etudiant.utilisateur_id is None:
         return
-    db.add(Notification(utilisateur_id=etudiant.utilisateur_id, titre=titre, message=message))
+    db.add(Notification(utilisateur_id=etudiant.utilisateur_id, titre=titre,
+                        message=message, categorie=categorie))
 
 
 def list_notifications(db: Session, user: User) -> list[Notification]:

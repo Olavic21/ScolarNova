@@ -20,9 +20,11 @@ def list_annees(db: Session) -> list[AnneeAcademique]:
 
 # ----- UE et matières -----
 
-def create_ue(db: Session, niveau_id: int, code: str, libelle: str, credits: int | None) -> UniteEnseignement:
+def create_ue(db: Session, niveau_id: int, code: str, libelle: str, credits: int | None,
+              coefficient: float = 1.0) -> UniteEnseignement:
     get_or_404(db, Niveau, niveau_id, "Niveau")
-    ue = UniteEnseignement(niveau_id=niveau_id, code=code, libelle=libelle, credits=credits)
+    ue = UniteEnseignement(niveau_id=niveau_id, code=code, libelle=libelle, credits=credits,
+                           coefficient=coefficient)
     return save(db, ue, f"L'UE {code} existe déjà pour ce niveau")
 
 
@@ -103,5 +105,6 @@ def reinscrire(db: Session, etudiant_id: int, niveau_id: int, annee_id: int) -> 
 
     inscription = Inscription(etudiant_id=etudiant_id, niveau_id=niveau_id, annee_id=annee_id, statut="active")
     notifier_etudiant(db, etudiant_id, "Réinscription enregistrée",
-                      f"Votre réinscription pour l'année {annee.code} est enregistrée.")
+                      f"Votre réinscription pour l'année {annee.code} est enregistrée.",
+                      categorie="inscriptions")
     return save(db, inscription, "L'étudiant est déjà inscrit pour cette année (RG-01)")

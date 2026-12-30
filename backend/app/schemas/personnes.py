@@ -44,10 +44,23 @@ class DetailsEtudiant(BaseModel):
     nom_mere: str | None = Field(default=None, max_length=120)
     promotion: str | None = Field(default=None, max_length=16, examples=["2024-2027"])
     specialite_id: int | None = None
+    sexe: str | None = None
+    telephone: str | None = None
+    adresse: str | None = None
 
 
 class EtudiantCreate(PersonneCreate, DetailsEtudiant):
     pass
+
+
+class EtudiantAvecCompteCreate(EtudiantCreate):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class CompteEtudiantCreate(BaseModel):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=8, max_length=128)
 
 
 class EtudiantUpdate(PersonneUpdate, DetailsEtudiant):

@@ -4,10 +4,11 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.documents.pdf import rendre_certificat, rendre_releve
+from app.documents.pdf import rendre_attestation, rendre_certificat, rendre_releve
 from app.models.academique import AnneeAcademique, Inscription, UniteEnseignement
 from app.models.documents import DocumentEmis
 from app.models.notes import Note
+from app.models.resultat import Resultat
 from app.models.personnes import Etudiant
 from app.models.referentiel import Cursus, Cycle, Niveau, Specialite
 from app.models.user import Role, User
@@ -18,7 +19,8 @@ from app.services.notifications_service import notifier_etudiant
 
 TYPE_CERTIFICAT = "certificat_scolarite"
 TYPE_RELEVE = "releve_notes"
-CODE_TYPE = {TYPE_CERTIFICAT: "SCO", TYPE_RELEVE: "REL"}
+TYPE_ATTESTATION = "attestation_reussite"
+CODE_TYPE = {TYPE_CERTIFICAT: "SCO", TYPE_RELEVE: "REL", TYPE_ATTESTATION: "ATR"}
 CODE_ETABLISSEMENT = "SCN"  # provisoire, à remplacer par le code officiel
 SEUIL_VALIDATION = 10  # H-01 : hypothèse à confirmer
 ROLES_EMISSION = {Role.ADMINISTRATEUR.value, Role.SCOLARITE.value}
@@ -118,11 +120,67 @@ def donnees_releve(db: Session, etudiant_id: int, annee_id: int) -> dict:
     donnees.update(ues=lignes, credits_total=total, credits_valides=valides, moyenne=moyenne)
     return donnees
 
+
+def donnees_attestation(db: Session, etudiant_id: int, annee_id: int) -> dict:
+    inscription = _inscription(db, etudiant_id, annee_id)
+    donnees = _identite(db, inscription)
+    ues = list(db.scalars(
+        select(UniteEnseignement)
+        .where(UniteEnseignement.niveau_id == inscription.niveau_id, UniteEnseignement.actif.is_(True))
+    ).all())
+    notes = {
+        note.ue_id: float(note.valeur)
+        for note in db.scalars(
+            select(Note).where(
+                Note.inscription_id == inscription.id,
+                Note.statut.in_(["publiee", "verrouillee"]),
+            )
+        ).all()
+    }
+    if not ues or any(ue.id not in notes for ue in ues):
+        raise ConflictError("Attestation impossible : toutes les UE doivent avoir une note publiée")
+
+    numerateur = sum(notes[ue.id] * float(ue.coefficient or 1) for ue in ues)
+    denominateur = sum(float(ue.coefficient or 1) for ue in ues)
+    moyenne = round(numerateur / denominateur, 2)
+    decision = "Admis" if moyenne >= SEUIL_VALIDATION else "Ajourné"
+
+    for ue in ues:
+        existing = db.scalar(select(Resultat).where(
+            Resultat.inscription_id == inscription.id,
+            Resultat.ue_id == ue.id,
+        ))
+        resultat = existing or Resultat(inscription_id=inscription.id, ue_id=ue.id)
+        resultat.moyenne = round(notes[ue.id], 2)
+        resultat.decision = "Validé" if notes[ue.id] >= SEUIL_VALIDATION else "Non validé"
+        resultat.publie = True
+        db.add(resultat)
+
+    annual = db.scalar(select(Resultat).where(
+        Resultat.inscription_id == inscription.id,
+        Resultat.ue_id.is_(None),
+    ))
+    annual = annual or Resultat(inscription_id=inscription.id, ue_id=None)
+    annual.moyenne = moyenne
+    annual.decision = decision
+    annual.publie = True
+    db.add(annual)
+    db.flush()
+
+    if moyenne < SEUIL_VALIDATION:
+        raise ConflictError(f"Attestation impossible : moyenne générale insuffisante ({moyenne:.2f}/20)")
+    donnees.update(moyenne=moyenne, decision=decision)
+    return donnees
+
 def emettre(db: Session, user: User, type_doc: str, etudiant_id: int, annee_id: int) -> DocumentEmis:
     if type_doc == TYPE_CERTIFICAT:
         contenu = donnees_certificat(db, etudiant_id, annee_id)
-    else:
+    elif type_doc == TYPE_RELEVE:
         contenu = donnees_releve(db, etudiant_id, annee_id)
+    elif type_doc == TYPE_ATTESTATION:
+        contenu = donnees_attestation(db, etudiant_id, annee_id)
+    else:
+        raise NotFoundError("Type de document inconnu")
 
     today = date.today()
     document = DocumentEmis(
@@ -136,9 +194,13 @@ def emettre(db: Session, user: User, type_doc: str, etudiant_id: int, annee_id: 
     )
     db.add(document)
 
-    libelle = "certificat de scolarité" if type_doc == TYPE_CERTIFICAT else "relevé de notes"
+    libelle = {
+        TYPE_CERTIFICAT: "certificat de scolarité",
+        TYPE_RELEVE: "relevé de notes",
+        TYPE_ATTESTATION: "attestation de réussite",
+    }[type_doc]
     notifier_etudiant(db, etudiant_id, "Nouveau document disponible",
-                      f"Votre {libelle} ({document.numero}) est disponible.")
+                      f"Votre {libelle} ({document.numero}) est disponible.", categorie="documents")
     try:
         db.commit()
     except IntegrityError:
@@ -157,5 +219,9 @@ def get_pdf(db: Session, user: User, document_id: int) -> tuple[DocumentEmis, by
         if user.role != Role.ETUDIANT.value or etudiant is None or etudiant.id != document.etudiant_id:
             raise ForbiddenError("Accès réservé à la scolarité et au propriétaire du document (RG-11)")
 
-    rendu = rendre_certificat if document.type == TYPE_CERTIFICAT else rendre_releve
+    rendu = {
+        TYPE_CERTIFICAT: rendre_certificat,
+        TYPE_RELEVE: rendre_releve,
+        TYPE_ATTESTATION: rendre_attestation,
+    }[document.type]
     return document, rendu(document.contenu, document.numero, document.date_emission)

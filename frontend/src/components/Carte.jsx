@@ -1,3 +1,4 @@
-export default function Carte({ children }) {
-  return <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">{children}</div>
+// Compatibilité ascendante avec les anciens imports
+export default function Carte({ children, className = '' }) {
+  return <div className={`sigis-card p-4 ${className}`}>{children}</div>
 }

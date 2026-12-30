@@ -9,5 +9,6 @@ class NotificationRead(BaseModel):
     id: int
     titre: str
     message: str
+    categorie: str = "systeme"
     lue: bool
     cree_le: datetime

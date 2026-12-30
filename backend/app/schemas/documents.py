@@ -17,3 +17,9 @@ class DocumentRead(BaseModel):
     etudiant_id: int
     annee_id: int
     date_emission: date
+
+
+class DocumentListItem(DocumentRead):
+    etudiant_nom: str | None = None
+    etudiant_matricule: str | None = None
+    annee_code: str | None = None

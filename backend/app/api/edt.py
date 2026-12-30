@@ -5,6 +5,7 @@ from app.core.database import get_db
 from app.core.dependencies import require_roles
 from app.models.user import Role, User
 from app.schemas.edt import CreneauCreate, CreneauRead
+from app.services import audit_service
 from app.services import edt_service as service
 
 router = APIRouter(prefix="/api/edt", tags=["emploi du temps"])
@@ -24,8 +25,11 @@ def list_creneaux(db: Session = Depends(get_db), _user: User = scolarite):
 
 
 @router.post("/creneaux/{creneau_id}/publier", response_model=CreneauRead)
-def publish_creneau(creneau_id: int, db: Session = Depends(get_db), _user: User = scolarite):
-    return service.publier_creneau(db, creneau_id)
+def publish_creneau(creneau_id: int, db: Session = Depends(get_db), user: User = scolarite):
+    creneau = service.publier_creneau(db, creneau_id)
+    audit_service.enregistrer(db, user, "publication_creneau", "creneau", creneau_id)
+    db.commit()
+    return creneau
 
 
 @router.get("/mes-creneaux", response_model=list[CreneauRead])

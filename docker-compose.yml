@@ -1,7 +1,11 @@
+# Le nom de projet Compose reste « scolarnova » (issu du dossier) afin de réutiliser
+# le volume PostgreSQL existant sans aucune perte de données. Les conteneurs portent le nom SIGIS.
 services:
   db:
+    container_name: sigis-db
     image: postgres:16
     environment:
+      # Identifiants PostgreSQL historiques conservés pour préserver les données existantes
       POSTGRES_USER: scolarnova
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-scolarnova}
       POSTGRES_DB: scolarnova
@@ -15,10 +19,12 @@ services:
       timeout: 3s
       retries: 10
   backend:
+    container_name: sigis-backend
     build: ./backend
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://scolarnova:${POSTGRES_PASSWORD:-scolarnova}@db:5432/scolarnova
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
     ports:
       - "8000:8000"
     depends_on:

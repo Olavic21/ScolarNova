@@ -1,0 +1,114 @@
+{
+  "dataset": "C:\\Users\\aimeo\\.copilot\\session-state\\0fcad8b5-6a36-4a23-b774-009a7f7e2c51\\files\\SIGIS_DATASET_V2",
+  "mode": "apply",
+  "imported": 0,
+  "existing": 1465,
+  "rejected": 0,
+  "tables": {
+    "institution": {
+      "imported": 0,
+      "existing": 1,
+      "rejected": 0
+    },
+    "source_institutionnelle": {
+      "imported": 0,
+      "existing": 9,
+      "rejected": 0
+    },
+    "semestre": {
+      "imported": 0,
+      "existing": 2,
+      "rejected": 0
+    },
+    "cycle": {
+      "imported": 0,
+      "existing": 3,
+      "rejected": 0
+    },
+    "cursus": {
+      "imported": 0,
+      "existing": 3,
+      "rejected": 0
+    },
+    "niveau": {
+      "imported": 0,
+      "existing": 4,
+      "rejected": 0
+    },
+    "filiere": {
+      "imported": 0,
+      "existing": 6,
+      "rejected": 0
+    },
+    "annee_academique": {
+      "imported": 0,
+      "existing": 3,
+      "rejected": 0
+    },
+    "salle": {
+      "imported": 0,
+      "existing": 8,
+      "rejected": 0
+    },
+    "actualite": {
+      "imported": 0,
+      "existing": 2,
+      "rejected": 0
+    },
+    "document_institutionnel": {
+      "imported": 0,
+      "existing": 7,
+      "rejected": 0
+    },
+    "enseignant": {
+      "imported": 0,
+      "existing": 8,
+      "rejected": 0
+    },
+    "etudiant": {
+      "imported": 0,
+      "existing": 84,
+      "rejected": 0
+    },
+    "unite_enseignement": {
+      "imported": 0,
+      "existing": 36,
+      "rejected": 0
+    },
+    "inscription": {
+      "imported": 0,
+      "existing": 125,
+      "rejected": 0
+    },
+    "affectation": {
+      "imported": 0,
+      "existing": 36,
+      "rejected": 0
+    },
+    "note": {
+      "imported": 0,
+      "existing": 504,
+      "rejected": 0
+    },
+    "resultat": {
+      "imported": 0,
+      "existing": 168,
+      "rejected": 0
+    },
+    "creneau": {
+      "imported": 0,
+      "existing": 36,
+      "rejected": 0
+    },
+    "notification": {
+      "imported": 0,
+      "existing": 420,
+      "rejected": 0
+    }
+  },
+  "protected": {
+    "accounts_modified": 1,
+    "accounts_created": 0,
+    "existing_data_deleted": 0
+  }
+}

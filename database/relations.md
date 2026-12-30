@@ -1,4 +1,4 @@
-# Catalogue des Relations et Passage MCD → MLD — ScolarNova
+# Catalogue des Relations et Passage MCD → MLD — SIGIS
 
 **Auteur** : Membre 2 — Pôle Base de données 1 (BD 1)  
 **Objet** : Formalisation de toutes les associations du Modèle Conceptuel des Données, justification des cardinalités Merise/UML et règles de transformation vers le Modèle Logique de Données (MLD).

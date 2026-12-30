@@ -1,5 +1,5 @@
 -- ============================================================================
--- ScolarNova — Vues analytiques et requetes de coherence metier (BD 1)
+-- SIGIS — Vues analytiques et requetes de coherence metier (BD 1)
 -- Auteur : Membre 2 (Pole Base de donnees 1)
 -- Cible  : Schema PostgreSQL de reference (01_schema.sql)
 -- ============================================================================

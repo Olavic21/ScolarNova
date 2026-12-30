@@ -13,6 +13,9 @@ class Cycle(Base):
     code: Mapped[str] = mapped_column(String(32), unique=True)
     libelle: Mapped[str] = mapped_column(String(120))
     actif: Mapped[bool] = mapped_column(Boolean, default=True)
+    dataset_id: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True)
+    dataset_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    niveau_confiance: Mapped[str | None] = mapped_column(String(16), nullable=True)
 
     cursus: Mapped[list["Cursus"]] = relationship(back_populates="cycle", order_by="Cursus.code")
 
@@ -60,6 +63,9 @@ class Filiere(Base):
     code: Mapped[str] = mapped_column(String(32), unique=True)
     libelle: Mapped[str] = mapped_column(String(120))
     actif: Mapped[bool] = mapped_column(Boolean, default=True)
+    historique: Mapped[bool] = mapped_column(Boolean, default=False)
+    dataset_id: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True)
+    dataset_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
     niveau: Mapped[Niveau] = relationship(back_populates="filieres")
 

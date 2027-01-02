@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import PublicLayout from '../components/PublicLayout'
 import { roles } from '../data/menus'
-import Bouton from '../components/Bouton'
 
 const profils = [
   { id: 'administrateur', texte: "Gestion complète de l'établissement", couleur: 'bg-marine' },
@@ -28,68 +28,75 @@ export default function Connexion() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-11 py-4">
-        <div className="h-5 w-8 rounded bg-orange" />
-        <span className="text-xl font-extrabold text-marine">ScolarNova</span>
-      </header>
+    <PublicLayout>
+      <div className="mx-auto max-w-[880px] rounded-2xl border border-slate-200 bg-white px-8 py-10 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:px-10">
+        <h1 className="text-center text-[30px] font-extrabold leading-tight text-marine">Connexion à ScolarNova</h1>
+        <p className="mt-2 text-center text-[15px] text-slate-500">
+          Choisissez votre profil pour accéder à votre espace
+        </p>
 
-      <main className="flex-1 px-4 py-10">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-          <h1 className="text-center text-3xl font-extrabold text-marine">Connexion à ScolarNova</h1>
-          <p className="mt-2 text-center text-sm text-slate-500">
-            Choisissez votre profil pour accéder à votre espace
-          </p>
-
-          <div className="mt-6 grid grid-cols-3 gap-4">
-            {profils.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => setProfil(p.id)}
-                className={`rounded-xl border p-5 text-center ${
-                  profil === p.id ? 'border-accent' : 'border-slate-200'
-                }`}
-              >
-                <div className={`mx-auto h-10 w-10 rounded-full ${p.couleur}`} />
-                <div className="mt-3 font-extrabold text-marine">{roles[p.id].label}</div>
-                <div className="mt-1 text-xs text-slate-500">{p.texte}</div>
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-6 grid grid-cols-2 gap-4">
-            <label className="text-sm font-semibold">
-              Identifiant
-              <input
-                value={identifiant}
-                onChange={(e) => setIdentifiant(e.target.value)}
-                placeholder="Matricule ou e-mail"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal"
-              />
-            </label>
-            <label className="text-sm font-semibold">
-              Mot de passe
-              <input
-                type="password"
-                value={motDePasse}
-                onChange={(e) => setMotDePasse(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal"
-              />
-            </label>
-          </div>
-
-          {erreur && <p className="mt-3 text-sm text-red-600">{erreur}</p>}
-          <div className="mt-5">
-            <Bouton onClick={seConnecter} className="w-full">Se connecter</Bouton>
-          </div>
-          <p className="mt-4 text-center text-sm font-bold text-accent">Mot de passe oublié ?</p>
+        <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {profils.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => {
+                setProfil(p.id)
+                setErreur('')
+              }}
+              aria-pressed={profil === p.id}
+              className={`rounded-xl border bg-white px-4 py-6 text-center transition ${
+                profil === p.id ? 'border-accent ring-1 ring-accent' : 'border-slate-200 hover:border-slate-300'
+              }`}
+            >
+              <div className={`mx-auto h-12 w-12 rounded-full ${p.couleur}`} />
+              <div className="mt-3 text-[17px] font-extrabold text-marine">{roles[p.id].label}</div>
+              <div className="mx-auto mt-1 max-w-[190px] text-[13px] leading-snug text-slate-500">{p.texte}</div>
+            </button>
+          ))}
         </div>
-      </main>
 
-      <footer className="flex justify-between bg-marine px-14 py-8 text-sm text-slate-200">
-        <span>SUP'PTIC · École Nationale Supérieure des Postes, des Télécommunications et des TIC</span>
-        <span>Le campus connecté, la gestion simplifiée.</span>
-      </footer>
-    </div>
+        <div className="mt-7 grid gap-5 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-[13px] font-bold text-marine">Identifiant</span>
+            <input
+              value={identifiant}
+              onChange={(e) => setIdentifiant(e.target.value)}
+              placeholder="Matricule ou e-mail"
+              autoComplete="username"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-4 py-3.5 text-[15px] outline-none placeholder:text-slate-400 focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </label>
+          <label className="block">
+            <span className="text-[13px] font-bold text-marine">Mot de passe</span>
+            <input
+              type="password"
+              value={motDePasse}
+              onChange={(e) => setMotDePasse(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="current-password"
+              onKeyDown={(e) => e.key === 'Enter' && seConnecter()}
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-4 py-3.5 text-[15px] outline-none placeholder:text-slate-400 focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </label>
+        </div>
+
+        {erreur && <p className="mt-4 text-sm font-semibold text-red-600">{erreur}</p>}
+
+        <button
+          type="button"
+          onClick={seConnecter}
+          className="mt-6 w-full rounded-lg bg-accent py-3.5 text-[15px] font-bold text-white transition hover:bg-blue-700"
+        >
+          Se connecter
+        </button>
+
+        <div className="mt-5 text-center">
+          <Link to="/mot-de-passe-oublie" className="text-sm font-bold text-accent hover:underline">
+            Mot de passe oublié ?
+          </Link>
+        </div>
+      </div>
+    </PublicLayout>
   )
 }
